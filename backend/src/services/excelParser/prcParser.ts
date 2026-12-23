@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { AppError } from '../../middleware/errorHandler';
 import { PRCGraduateData } from '../../types';
 
 /**
@@ -22,29 +23,34 @@ import { PRCGraduateData } from '../../types';
  * Data starts after "START BELOW THIS ROW"
  */
 
-function parseExcelDate(value: any): string | null {
-  if (!value) return null;
+function parseExcelDate(value: unknown, address: string, label: string, date1904: boolean): string | null {
+  const text = String(value ?? '').trim();
+  if (!text || /^(?:n\/?a|not applicable|[-–—])$/i.test(text)) return null;
+
+  let isoDate = text;
   if (typeof value === 'number') {
-    const date = XLSX.SSF.parse_date_code(value);
-    if (date) {
-      const y = date.y;
-      const m = String(date.m).padStart(2, '0');
-      const d = String(date.d).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    const date = XLSX.SSF.parse_date_code(value, { date1904 });
+    isoDate = date
+      ? `${String(date.y).padStart(4, '0')}-${String(date.m).padStart(2, '0')}-${String(date.d).padStart(2, '0')}`
+      : '';
+  } else {
+    const slashDate = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (slashDate) {
+      const [, first, second, year] = slashDate;
+      // The template uses month-first dates. Day-first text is unambiguous when the first number exceeds 12.
+      const [month, day] = Number(first) > 12 ? [second, first] : [first, second];
+      isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      const date = new Date(text);
+      isoDate = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '';
     }
   }
-  const str = String(value).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-  // Handle mm/dd/yyyy format
-  const mdyMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (mdyMatch) {
-    return `${mdyMatch[3]}-${mdyMatch[1].padStart(2, '0')}-${mdyMatch[2].padStart(2, '0')}`;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate) && !isoDate.startsWith('0000-')) {
+    const date = new Date(isoDate);
+    if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === isoDate) return isoDate;
   }
-  const parsed = new Date(str);
-  if (!isNaN(parsed.getTime())) {
-    return parsed.toISOString().split('T')[0];
-  }
-  return null;
+  throw new AppError(`PRC Graduate List: ${label} in cell ${address} is invalid. Use MM/DD/YYYY or an Excel date.`, 400);
 }
 
 export const parsePRC = (buffer: Buffer): PRCGraduateData[] => {
@@ -53,9 +59,10 @@ export const parsePRC = (buffer: Buffer): PRCGraduateData[] => {
   const worksheet = workbook.Sheets[sheetName];
 
   if (!worksheet || !worksheet['!ref']) {
-    throw new Error('Empty worksheet in PRC Graduate List');
+    return [];
   }
 
+  const date1904 = workbook.Workbook?.WBProps?.date1904 === true;
   const range = XLSX.utils.decode_range(worksheet['!ref']);
   const graduates: PRCGraduateData[] = [];
 
@@ -76,9 +83,9 @@ export const parsePRC = (buffer: Buffer): PRCGraduateData[] => {
     return cell?.v !== undefined && cell?.v !== null ? String(cell.v).trim() : '';
   };
 
-  const getVal = (row: number, col: number) => {
-    const cell = worksheet[XLSX.utils.encode_cell({ r: row, c: col })];
-    return cell?.v ?? null;
+  const getDate = (row: number, col: number, label: string) => {
+    const address = XLSX.utils.encode_cell({ r: row, c: col });
+    return parseExcelDate(worksheet[address]?.v, address, label, date1904);
   };
 
   for (let row = startRow; row <= range.e.r; row++) {
@@ -104,12 +111,12 @@ export const parsePRC = (buffer: Buffer): PRCGraduateData[] => {
 
     graduates.push({
       student_id: getStr(row, 0),
-      date_of_birth: parseExcelDate(getVal(row, 1)),
+      date_of_birth: getDate(row, 1, 'Date of Birth'),
       last_name: lastName,
       first_name: firstName,
       middle_name: getStr(row, 4),
       sex: getStr(row, 5),
-      date_graduated: parseExcelDate(getVal(row, 6)),
+      date_graduated: getDate(row, 6, 'Date Graduated'),
       program_name: getStr(row, 7),
       program_major: getStr(row, 8),
       program_authority: authorityCol9,

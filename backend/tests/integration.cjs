@@ -91,13 +91,47 @@ test(
       );
       return who('upload/' + route, form, status);
     }
-    id = (await upload('form-a1', [['Institution Name', 'Regional Test College']])).data.institution_id;
+    const invalidYear = await upload(
+      'form-a1',
+      [['Institution Name', 'Regional Test College'], ['Year Converted to University Status', ':', 'invalid']],
+      'A Inst Profile',
+      staff,
+      400,
+    );
+    assert.match(invalidYear.error, /Year Converted to University Status.*C2/);
+    id = (await upload('form-a1', [
+      ['Institution Name', 'Regional Test College'],
+      ['Year Established', ':', '2024'],
+      ['Year Converted to University Status', ':', 'N/A'],
+      ['X-Coordinate', ':', '120.7596'],
+    ], 'A Inst Profile')).data.institution_id;
+    const institution = (await staff('institutions/' + id)).data;
+    assert.equal(institution.year_established, 2024);
+    assert.equal(institution.year_university_status, null);
+    assert.equal(institution.x_coordinate, 120.7596);
     const program = ['BSIT'];
     program[35] = 24;
     program[38] = 8;
     await upload('form-bc', [['Start below'], program], 'Baccalaureate');
     await upload('form-e5', [[], [], [], [], [], ['Sample Faculty']]);
-    await upload('form-prc', [[], [], [], [], [], ['', '', 'Last', 'First']]);
+    const invalidPrcDate = await upload(
+      'form-prc',
+      [['Start below'], ['', '02/30/2000', 'Last', 'First']],
+      'List of Graduates',
+      staff,
+      400,
+    );
+    assert.match(invalidPrcDate.error, /Date of Birth in cell B2/);
+    const prc = await upload('form-prc', [
+      ['Start below'],
+      ['', '25/01/2000', 'Last', 'First', '', '', '06/10/2026'],
+    ]);
+    assert.equal(prc.data.records_processed, 1);
+    const { rows: [graduate] } = await pool.query(
+      'select date_of_birth::text, date_graduated::text from prc_graduates',
+    );
+    assert.equal(graduate.date_of_birth, '2000-01-25');
+    assert.equal(graduate.date_graduated, '2026-06-10');
     const filter = '?academic_year_id=' + year;
     for (const route of ['programs', 'institutions', 'faculty', 'reports/prc-graduates'])
       assert.equal((await staff(route + filter)).total, 1, route);

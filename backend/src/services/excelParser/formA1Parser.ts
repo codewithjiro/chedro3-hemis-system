@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { AppError } from '../../middleware/errorHandler';
 import { FormA1Data } from '../../types';
 
 /**
@@ -49,6 +50,29 @@ const INSTITUTION_FIELD_MAP: [string, string][] = [
   ['x-coordinate', 'x_coordinate'],
   ['y-coordinate', 'y_coordinate'],
 ];
+
+const INTEGER_FIELDS = new Set([
+  'year_established',
+  'year_granted',
+  'year_college_status',
+  'year_university_status',
+]);
+
+function parseInstitutionValue(field: string, value: string, label: string, address: string) {
+  const isInteger = INTEGER_FIELDS.has(field);
+  if (!isInteger && field !== 'x_coordinate' && field !== 'y_coordinate') return value;
+
+  if (/^(?:n\/?a|not applicable|[-–—])$/i.test(value)) return null;
+
+  const number = Number(value);
+  const format = isInteger ? /^[+-]?\d+$/ : /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  const validRange = !isInteger || (number >= -2147483648 && number <= 2147483647);
+  if (!format.test(value) || !Number.isFinite(number) || !validRange) {
+    const expected = isInteger ? 'a whole-number year' : 'a numeric coordinate';
+    throw new AppError(`Form A1: "${label}" (cell ${address}) must contain ${expected}, be blank, or contain N/A.`, 400);
+  }
+  return number;
+}
 
 function findFieldMatch(cellValue: string): string | null {
   const lower = String(cellValue).trim().toLowerCase();
@@ -112,7 +136,8 @@ function parseInstitutionTab(ws: XLSX.WorkSheet): { institution: Record<string, 
       if (val === null || val === '' || val === ':' || val === undefined) continue;
       const strVal = String(val).trim();
       if (strVal === ':' || strVal === '') continue;
-      institution[field] = val;
+      const address = XLSX.utils.encode_cell({ r: row, c: col });
+      institution[field] = parseInstitutionValue(field, strVal, label, address);
       break;
     }
   }

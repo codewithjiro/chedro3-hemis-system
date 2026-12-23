@@ -255,11 +255,9 @@ export const uploadPRC = async (req: Request, res: Response, next: NextFunction)
             first_name: g.first_name,
             middle_name: g.middle_name || undefined,
             student_id: g.student_id || undefined,
-            date_of_birth: g.date_of_birth ? new Date(g.date_of_birth).toISOString().slice(0, 10) : undefined,
+            date_of_birth: g.date_of_birth ?? undefined,
             sex: g.sex || undefined,
-            date_graduated: g.date_graduated
-              ? new Date(g.date_graduated).toISOString().slice(0, 10)
-              : undefined,
+            date_graduated: g.date_graduated ?? undefined,
             program_name: g.program_name || undefined,
             program_major: g.program_major || undefined,
             program_authority: g.program_authority || undefined,
