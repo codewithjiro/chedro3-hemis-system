@@ -181,9 +181,9 @@ export default function Institutions() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Institutional Profile */}
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
                 <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-primary-600" />
+                  <Building2 className="w-4 h-4 text-primary-600 dark:text-primary-300" />
                   <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Profile</h3>
                 </div>
                 <div className="p-5">
@@ -201,9 +201,9 @@ export default function Institutions() {
 
               {/* Location + Contact */}
               <div className="space-y-6">
-                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
                   <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-primary-600" />
+                    <MapPin className="w-4 h-4 text-primary-600 dark:text-primary-300" />
                     <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Location</h3>
                   </div>
                   <div className="p-5">
@@ -217,9 +217,9 @@ export default function Institutions() {
                   </div>
                 </div>
 
-                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
                   <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-primary-600" />
+                    <Phone className="w-4 h-4 text-primary-600 dark:text-primary-300" />
                     <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Contact</h3>
                   </div>
                   <div className="p-5">
@@ -234,9 +234,9 @@ export default function Institutions() {
             </div>
 
             {/* Institutional Head */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
               <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-                <User className="w-4 h-4 text-primary-600" />
+                <User className="w-4 h-4 text-primary-600 dark:text-primary-300" />
                 <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">Institutional Head</h3>
               </div>
               <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-x-8">
@@ -248,7 +248,7 @@ export default function Institutions() {
 
             {/* Former Names */}
             {((inst.formerNames && inst.formerNames.length > 0) || editing) && (
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
                 <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">
                     Former Names <Badge variant="secondary" className="ml-2">{(editing ? editData._formerNames : inst.formerNames)?.length || 0}</Badge>
@@ -263,7 +263,7 @@ export default function Institutions() {
                           _formerNames: [...current, { id: Date.now(), former_name: '', year_used: '' }],
                         }));
                       }}
-                      className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+                      className="text-xs text-primary-600 dark:text-primary-300 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
                     >
                       + Add Row
                     </button>
@@ -312,7 +312,7 @@ export default function Institutions() {
                                     list.splice(idx, 1);
                                     setEditData((prev) => ({ ...prev, _formerNames: list }));
                                   }}
-                                  className="p-1 text-gray-400 hover:text-red-500"
+                                  className="p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
                                 >
                                   <X className="w-4 h-4" />
                                 </button>
@@ -334,10 +334,10 @@ export default function Institutions() {
 
             {/* Deans */}
             {((inst.deans && inst.deans.length > 0) || editing) && (
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden">
                 <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-primary-600" />
+                    <GraduationCap className="w-4 h-4 text-primary-600 dark:text-primary-300" />
                     <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">
                       Dean Profile <Badge variant="secondary" className="ml-2">{(editing ? editData._deans : inst.deans)?.length || 0}</Badge>
                     </h3>
@@ -352,7 +352,7 @@ export default function Institutions() {
                           _deans: [...current, { id: Date.now(), full_name: '', designation: '', college_assignment: '', baccalaureate: '', masters: '', doctoral: '' }],
                         }));
                       }}
-                      className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+                      className="text-xs text-primary-600 dark:text-primary-300 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
                     >
                       + Add Row
                     </button>
@@ -398,7 +398,7 @@ export default function Institutions() {
                                       list.splice(idx, 1);
                                       setEditData((prev) => ({ ...prev, _deans: list }));
                                     }}
-                                    className="p-1 text-gray-400 hover:text-red-500"
+                                    className="p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
                                   >
                                     <X className="w-4 h-4" />
                                   </button>
@@ -433,20 +433,20 @@ export default function Institutions() {
           </div>
           <div className="space-y-2">
             {filtered.length === 0 ? (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">No institutions found</div>
+              <div className="bg-surface rounded-lg border border-gray-200 p-8 text-center text-gray-500">No institutions found</div>
             ) : (
               filtered.map((inst) => (
                 <motion.button
                   key={inst.id}
                   onClick={() => setSelectedId(inst.id)}
-                  className="w-full bg-white rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
+                  className="w-full bg-surface rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.15 }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center shrink-0">
-                        <Building2 className="w-5 h-5 text-primary-600" />
+                      <div className="w-10 h-10 bg-primary-50 dark:bg-primary-950 rounded-lg flex items-center justify-center shrink-0">
+                        <Building2 className="w-5 h-5 text-primary-600 dark:text-primary-300" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 truncate">{inst.institution_name}</p>
@@ -464,7 +464,7 @@ export default function Institutions() {
                           )}
                         </p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 transition-colors" />
+                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors" />
                     </div>
                   </div>
                 </motion.button>

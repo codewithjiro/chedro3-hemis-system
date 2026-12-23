@@ -137,21 +137,21 @@ export default function PRCGraduates() {
       ) : selectedHEI ? (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Total Graduates</p>
               <p className="text-2xl font-bold text-gray-900 mt-1">{selectedHEI.totalGrads}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Programs</p>
-              <p className="text-2xl font-bold text-primary-600 mt-1">{selectedHEI.programs.length}</p>
+              <p className="text-2xl font-bold text-primary-600 dark:text-primary-300 mt-1">{selectedHEI.programs.length}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Male</p>
-              <p className="text-2xl font-bold text-blue-600 mt-1">{selectedHEI.male}</p>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-300 mt-1">{selectedHEI.male}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Female</p>
-              <p className="text-2xl font-bold text-pink-600 mt-1">{selectedHEI.female}</p>
+              <p className="text-2xl font-bold text-pink-600 dark:text-pink-300 mt-1">{selectedHEI.female}</p>
             </div>
           </div>
 
@@ -175,7 +175,7 @@ export default function PRCGraduates() {
 
           <div className="space-y-2">
             {filteredHEIs.length === 0 ? (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">
+              <div className="bg-surface rounded-lg border border-gray-200 p-8 text-center text-gray-500">
                 No institutions found
               </div>
             ) : (
@@ -183,14 +183,14 @@ export default function PRCGraduates() {
                 <motion.button
                   key={hei.id}
                   onClick={() => setSelectedHEI(hei)}
-                  className="w-full bg-white rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
+                  className="w-full bg-surface rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.15 }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-green-600" />
+                      <div className="w-10 h-10 bg-green-50 dark:bg-green-950 rounded-lg flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-green-600 dark:text-green-400" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 truncate">{hei.institution_name}</p>
@@ -206,17 +206,17 @@ export default function PRCGraduates() {
                             <span className="font-semibold text-gray-900">{hei.totalGrads}</span> graduates
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-blue-600">{hei.male}</span> M
+                            <span className="font-semibold text-blue-600 dark:text-blue-300">{hei.male}</span> M
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-pink-600">{hei.female}</span> F
+                            <span className="font-semibold text-pink-600 dark:text-pink-300">{hei.female}</span> F
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-primary-600">{hei.programs.length}</span> programs
+                            <span className="font-semibold text-primary-600 dark:text-primary-300">{hei.programs.length}</span> programs
                           </span>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 transition-colors" />
+                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors" />
                     </div>
                   </div>
                 </motion.button>

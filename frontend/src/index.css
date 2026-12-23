@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-surface: var(--hemis-surface);
+  --color-subtle: var(--color-gray-100);
+  --color-line: var(--color-gray-200);
+  --color-secondary: var(--color-gray-500);
+}
+
 @theme {
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
@@ -12,6 +21,30 @@
   --color-primary-800: #1e40af;
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
+}
+
+:root {
+  --hemis-surface: #fff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hemis-surface: #152033;
+  --color-gray-50: #0d1626;
+  --color-gray-100: #1d2a40;
+  --color-gray-200: #2b3b54;
+  --color-gray-300: #405371;
+  --color-gray-400: #98a9c0;
+  --color-gray-500: #a5b4c9;
+  --color-gray-600: #b6c3d5;
+  --color-gray-700: #c8d3e2;
+  --color-gray-800: #dbe3ee;
+  --color-gray-900: #edf2f9;
+  --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200);
+  --color-slate-500: var(--color-gray-500);
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-900);
 }
 
 body {

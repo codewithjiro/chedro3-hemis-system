@@ -125,7 +125,7 @@ export default function UploadForm() {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 max-w-2xl">
+    <div className="bg-surface rounded-lg shadow-sm border border-gray-200 p-6 max-w-2xl">
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">Form Type</label>
@@ -145,7 +145,7 @@ export default function UploadForm() {
               <button
                 type="button"
                 onClick={() => setShowAddYear(!showAddYear)}
-                className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
+                className="text-xs text-primary-600 dark:text-primary-300 hover:text-primary-700 dark:hover:text-primary-300 font-medium flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" />
                 Add New
@@ -206,8 +206,8 @@ export default function UploadForm() {
         )}
 
         {formType === 'B/C' && (
-          <div className="rounded-lg bg-blue-50 border border-blue-200 p-3">
-            <p className="text-sm text-blue-700">
+          <div className="rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 p-3">
+            <p className="text-sm text-blue-700 dark:text-blue-300">
               All tabs (Doctoral, Masters, Baccalaureate, Post-Baccalaureate, Pre-Baccalaureate, VocTech,
               Basic) will be parsed automatically from the Excel file.
             </p>
@@ -215,9 +215,9 @@ export default function UploadForm() {
         )}
 
         {formType === 'Consolidated' && (
-          <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
-            <p className="text-sm text-amber-800 font-medium mb-1">Expected Excel format</p>
-            <p className="text-xs text-amber-700">
+          <div className="rounded-lg bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 p-3">
+            <p className="text-sm text-amber-800 dark:text-amber-200 font-medium mb-1">Expected Excel format</p>
+            <p className="text-xs text-amber-700 dark:text-amber-300">
               Supported formats: (1) <strong>Export template</strong> from Consolidated Data. (2){' '}
               <strong>Older format</strong>: Institution, City, Province, Program, Degree Type, then
               enrollment (New M/F, 1st–5th Year, Sub-Total, Total, Graduates M/F, Total). (3){' '}
@@ -243,8 +243,8 @@ export default function UploadForm() {
           />
 
           {selectedFile ? (
-            <div className="flex items-center gap-3 p-4 border border-primary-200 bg-primary-50 rounded-lg">
-              <FileSpreadsheet className="w-8 h-8 text-primary-600 shrink-0" />
+            <div className="flex items-center gap-3 p-4 border border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-950 rounded-lg">
+              <FileSpreadsheet className="w-8 h-8 text-primary-600 dark:text-primary-300 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{selectedFile.name}</p>
                 <p className="text-xs text-gray-500">{(selectedFile.size / 1024).toFixed(1)} KB</p>
@@ -255,7 +255,7 @@ export default function UploadForm() {
                   setSelectedFile(null);
                   if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
-                className="p-1 text-gray-400 hover:text-red-500 rounded"
+                className="p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 rounded"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -269,12 +269,12 @@ export default function UploadForm() {
               className={cn(
                 'mt-1 flex flex-col items-center justify-center px-6 py-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
                 isDragging
-                  ? 'border-primary-500 bg-primary-50'
+                  ? 'border-primary-500 bg-primary-50 dark:bg-primary-950'
                   : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
               )}
             >
               <FileSpreadsheet
-                className={cn('h-12 w-12 mb-3', isDragging ? 'text-primary-500' : 'text-gray-400')}
+                className={cn('h-12 w-12 mb-3', isDragging ? 'text-primary-500 dark:text-primary-400' : 'text-gray-400')}
               />
               <p className="text-sm font-medium text-gray-700">
                 {isDragging ? 'Drop your file here' : 'Click to select or drag and drop'}

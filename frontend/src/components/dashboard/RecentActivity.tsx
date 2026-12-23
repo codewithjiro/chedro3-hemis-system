@@ -9,7 +9,7 @@ interface RecentActivityProps {
 
 export default function RecentActivity({ uploads }: RecentActivityProps) {
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+    <div className="bg-surface rounded-lg shadow-sm border border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900">Recent Uploads</h3>
       </div>
@@ -19,8 +19,8 @@ export default function RecentActivity({ uploads }: RecentActivityProps) {
         ) : (
           uploads.map((log) => (
             <div key={log.id} className="p-4 flex items-center gap-4">
-              <div className="p-2 bg-primary-50 rounded-lg">
-                <FileSpreadsheet className="w-5 h-5 text-primary-600" />
+              <div className="p-2 bg-primary-50 dark:bg-primary-950 rounded-lg">
+                <FileSpreadsheet className="w-5 h-5 text-primary-600 dark:text-primary-300" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">
@@ -37,7 +37,7 @@ export default function RecentActivity({ uploads }: RecentActivityProps) {
                 {log.upload_status === 'success' ? (
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <XCircle className="w-4 h-4 text-red-500 dark:text-red-400" />
                 )}
               </div>
             </div>

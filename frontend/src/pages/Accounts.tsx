@@ -43,7 +43,7 @@ export default function Accounts() {
       <h1 className="text-3xl font-bold">User management</h1>
       {accounts.isError && <p role="alert">Unable to load accounts.</p>}
       {['pending', 'active', 'deactivated', 'rejected'].map((status) => (
-        <section key={status} className="bg-white border border-slate-200 rounded-xl p-5">
+        <section key={status} className="bg-surface border border-slate-200 rounded-xl p-5">
           <h2 className="font-bold capitalize">{status}</h2>
           {accounts.data
             ?.filter((u) => u.status === status)
@@ -69,7 +69,7 @@ export default function Accounts() {
                       <button
                         key={a}
                         disabled={busy}
-                        className="text-sm rounded-lg border border-blue-200 text-blue-800 py-2 px-3 hover:bg-blue-50"
+                        className="text-sm rounded-lg border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200 py-2 px-3 hover:bg-blue-50 dark:hover:bg-blue-950"
                         onClick={() => update(u, a)}
                       >
                         {a}
@@ -83,7 +83,7 @@ export default function Accounts() {
           )}
         </section>
       ))}
-      <section className="bg-white p-5 rounded-xl">
+      <section className="bg-surface p-5 rounded-xl">
         <h2 className="font-bold">Audit log</h2>
         {audit.isError && <p>Unable to load events.</p>}
         {audit.data?.map((a) => (

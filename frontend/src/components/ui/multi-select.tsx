@@ -37,7 +37,7 @@ export function MultiSelect({ options, selected, onChange, placeholder = 'Select
         type="button"
         onClick={() => setOpen(!open)}
         className={cn(
-          'flex items-center justify-between w-full h-10 px-3 py-2 text-sm border rounded-md bg-white transition-colors',
+          'flex items-center justify-between w-full h-10 px-3 py-2 text-sm border rounded-md bg-surface transition-colors',
           open ? 'border-primary-500 ring-2 ring-primary-500' : 'border-gray-300 hover:border-gray-400'
         )}
       >
@@ -64,7 +64,7 @@ export function MultiSelect({ options, selected, onChange, placeholder = 'Select
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-hidden">
+        <div className="absolute z-50 mt-1 w-full bg-surface border border-gray-200 rounded-md shadow-lg max-h-60 overflow-hidden">
           {searchable && (
             <div className="p-2 border-b border-gray-100">
               <input
@@ -90,7 +90,7 @@ export function MultiSelect({ options, selected, onChange, placeholder = 'Select
                     onClick={() => toggle(opt)}
                     className={cn(
                       'flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-gray-50 transition-colors',
-                      isSelected && 'bg-primary-50'
+                      isSelected && 'bg-primary-50 dark:bg-primary-950'
                     )}
                   >
                     <div className={cn(
@@ -99,7 +99,7 @@ export function MultiSelect({ options, selected, onChange, placeholder = 'Select
                     )}>
                       {isSelected && <Check className="w-3 h-3 text-white" />}
                     </div>
-                    <span className={cn(isSelected ? 'text-primary-700 font-medium' : 'text-gray-700')}>{opt}</span>
+                    <span className={cn(isSelected ? 'text-primary-700 dark:text-primary-300 font-medium' : 'text-gray-700')}>{opt}</span>
                   </button>
                 );
               })

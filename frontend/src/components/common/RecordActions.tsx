@@ -52,16 +52,16 @@ export default function RecordActions({ kind, record, onDeleted }: Props) {
         </button>
       )}
       {!!fields[kind].length && (admin || kind !== 'academic-years') && (
-        <button type="button" className="text-blue-800" onClick={() => modal.current?.showModal()}>
+        <button type="button" className="text-blue-800 dark:text-blue-200" onClick={() => modal.current?.showModal()}>
           Edit
         </button>
       )}
       {admin && (
-        <button type="button" className="text-red-700" disabled={busy} onClick={() => change('delete')}>
+        <button type="button" className="text-red-700 dark:text-red-300" disabled={busy} onClick={() => change('delete')}>
           Delete
         </button>
       )}
-      <dialog ref={modal} className="m-auto w-96 max-w-[95vw] rounded-xl p-6 shadow-xl backdrop:bg-black/40">
+      <dialog ref={modal} className="m-auto w-96 max-w-[95vw] rounded-xl p-6 shadow-xl backdrop:bg-black/40 dark:bg-surface dark:text-gray-900">
         <form onSubmit={(e) => change('edit', e)} className="space-y-3 text-left">
           <h2 className="text-xl font-semibold">Edit record</h2>
           {fields[kind].map((field, i) => (

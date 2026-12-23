@@ -2,12 +2,16 @@ import { type ReactNode, useState } from 'react';
 
 import TopBar, { TOP_BAR_HEIGHT } from './TopBar';
 import Sidebar from './Sidebar';
+import type { Account } from '@/auth/session';
 
 interface AppLayoutProps {
   children: ReactNode;
+  user: Account;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
-export default function AppLayout({ children }: AppLayoutProps) {
+export default function AppLayout({ children, user, theme, onToggleTheme }: AppLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -15,15 +19,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
     <div className="min-h-screen bg-gray-50">
       <TopBar
         sidebarCollapsed={collapsed}
-        onToggleSidebar={() => setCollapsed(!collapsed)}
+        onToggleSidebar={() => setCollapsed((current) => !current)}
         onOpenMobileSidebar={() => setMobileOpen(true)}
       />
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
-        onToggleCollapse={() => setCollapsed(!collapsed)}
         onCloseMobile={() => setMobileOpen(false)}
         topOffset={TOP_BAR_HEIGHT}
+        user={user}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
       />
 
       <main className={collapsed ? 'lg:ml-[68px]' : 'lg:ml-64'} style={{ paddingTop: TOP_BAR_HEIGHT }}>

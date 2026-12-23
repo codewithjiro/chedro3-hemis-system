@@ -79,7 +79,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap gap-4 items-center mb-4">
           <select
             aria-label="Academic year"
-            className="bg-white border border-slate-200 p-2 rounded-lg"
+            className="bg-surface border border-slate-200 p-2 rounded-lg"
             value={year}
             onChange={(e) => setYear(e.target.value)}
           >
@@ -91,7 +91,7 @@ export default function Dashboard() {
             ))}
           </select>
           {stats?.pending !== undefined && (
-            <Link className="text-blue-800 font-semibold" to="/admin/users">
+            <Link className="text-blue-800 dark:text-blue-200 font-semibold" to="/admin/users">
               {stats.pending} pending account requests →
             </Link>
           )}
@@ -100,9 +100,9 @@ export default function Dashboard() {
           </Link>
         </div>
         {user?.role === 'Admin' && (
-          <details className="bg-white mb-4 border border-gray-200 rounded-lg p-4">
+          <details className="bg-surface mb-4 border border-gray-200 rounded-lg p-4">
             <summary className="cursor-pointer font-semibold">Manage academic years</summary>
-            <Link to="/upload" className="text-blue-700 text-sm">
+            <Link to="/upload" className="text-blue-700 dark:text-blue-300 text-sm">
               Add a year from Upload Data
             </Link>
             {years.data?.data?.map((y: { id: number; year_label: string; is_active: boolean }) => (
@@ -126,11 +126,11 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <section className="bg-surface rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-semibold">Regional trends · All years</h2>
           <p className="text-sm my-3">
-            <span className="text-blue-700">Enrollment</span> /{' '}
-            <span className="text-emerald-700">Graduates</span>
+            <span className="text-blue-700 dark:text-blue-300">Enrollment</span> /{' '}
+            <span className="text-emerald-700 dark:text-emerald-300">Graduates</span>
           </p>
           {!stats?.trends.length && <p>No academic years yet.</p>}
           {stats?.trends.map((t) => (
@@ -160,7 +160,7 @@ export default function Dashboard() {
         )}
         <RecentActivity uploads={stats?.recent_uploads || []} />
       </div>
-      <section className="bg-white border border-gray-200 mt-6 p-6 rounded-lg">
+      <section className="bg-surface border border-gray-200 mt-6 p-6 rounded-lg">
         <h2 className="font-semibold text-lg">Submission monitoring</h2>
         <p className="text-sm text-gray-500">
           Known institutions only. A dash means no successful upload is recorded.

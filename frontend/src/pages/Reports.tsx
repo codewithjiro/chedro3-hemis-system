@@ -114,11 +114,11 @@ export default function Reports() {
         </div>
         <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
           <button onClick={() => setViewMode('pivot')}
-            className={cn('px-3 py-1.5 rounded-md text-sm font-medium transition-colors', viewMode === 'pivot' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
+            className={cn('px-3 py-1.5 rounded-md text-sm font-medium transition-colors', viewMode === 'pivot' ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
             <GraduationCap className="w-4 h-4 inline mr-1.5" />Pivot Table
           </button>
           <button onClick={() => setViewMode('table')}
-            className={cn('px-3 py-1.5 rounded-md text-sm font-medium transition-colors', viewMode === 'table' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
+            className={cn('px-3 py-1.5 rounded-md text-sm font-medium transition-colors', viewMode === 'table' ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
             <TableProperties className="w-4 h-4 inline mr-1.5" />Full Table
           </button>
         </div>
@@ -127,7 +127,7 @@ export default function Reports() {
       {viewMode === 'pivot' ? (
         <div className="relative">
           {pivotLoading && pivotAY && (
-            <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 rounded-lg">
+            <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10 rounded-lg">
               <LoadingSpinner label="Loading data..." />
             </div>
           )}
@@ -145,12 +145,12 @@ export default function Reports() {
             options={optionsRes?.data || null} onExport={handleExport} exporting={exporting} resultCount={tableRows.length} />
 
           {!filters.academicYearId ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-16 text-center">
+            <div className="bg-surface rounded-lg border border-gray-200 p-16 text-center">
               <GraduationCap className="w-12 h-12 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-500 font-medium">Select an Academic Year to load data</p>
             </div>
           ) : tableLoading ? <LoadingSpinner label="Loading..." /> : tableError ? <ErrorAlert message="Failed to load" onRetry={refetch} /> : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="bg-surface rounded-xl border border-gray-200 overflow-hidden shadow-sm">
               <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
                 <table className="w-full text-sm border-collapse">
                   <thead className="sticky top-0 z-20">
@@ -175,19 +175,19 @@ export default function Reports() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {tableRows.length === 0 ? <tr><td colSpan={25} className="px-4 py-16 text-center text-gray-400 text-sm">No data</td></tr> : tableRows.map((r, i) => (
-                      <tr key={i} className={cn('hover:bg-primary-50/50 transition-colors', i % 2 === 1 && 'bg-gray-50/50')}>
-                        <td className="px-3 py-2 text-xs font-medium text-gray-900 whitespace-nowrap sticky left-0 z-10 bg-white max-w-[180px] truncate border-r border-gray-100" title={r.institution_name}>{r.institution_name}</td>
+                      <tr key={i} className={cn('hover:bg-primary-50/50 dark:hover:bg-primary-950/50 transition-colors', i % 2 === 1 && 'bg-gray-50/50')}>
+                        <td className="px-3 py-2 text-xs font-medium text-gray-900 whitespace-nowrap sticky left-0 z-10 bg-surface max-w-[180px] truncate border-r border-gray-100" title={r.institution_name}>{r.institution_name}</td>
                         <td className="px-3 py-2 text-xs text-gray-600 whitespace-nowrap">{r.municipality_city || '-'}</td>
                         <td className="px-3 py-2 text-xs text-gray-600 whitespace-nowrap">{r.province || '-'}</td>
-                        <td className="px-3 py-2 text-center text-xs text-primary-700 font-semibold">{r.faculty_count ?? '-'}</td>
-                        <td className="px-3 py-2 whitespace-nowrap"><Badge variant="secondary" className="text-[10px] bg-primary-100 text-primary-800 border-primary-200">{r.degree_type}</Badge></td>
+                        <td className="px-3 py-2 text-center text-xs text-primary-700 dark:text-primary-300 font-semibold">{r.faculty_count ?? '-'}</td>
+                        <td className="px-3 py-2 whitespace-nowrap"><Badge variant="secondary" className="text-[10px] bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-200 border-primary-200 dark:border-primary-800">{r.degree_type}</Badge></td>
                         <td className="px-3 py-2 text-xs text-gray-900 whitespace-nowrap max-w-[220px] truncate" title={r.program_name}>{r.program_name}</td>
                         <td className="px-3 py-2 text-xs text-gray-600 whitespace-nowrap">{r.major_name || '-'}</td>
                         {enrollCols.map((c) => <React.Fragment key={c.label}><TD>{Number(r[c.mKey]) || 0}</TD><TD>{Number(r[c.fKey]) || 0}</TD></React.Fragment>)}
-                        <TD className="border-l border-gray-200 font-semibold bg-blue-50/30">{r.subtotal_male || 0}</TD><TD className="font-semibold bg-blue-50/30">{r.subtotal_female || 0}</TD>
-                        <TD className="border-l border-amber-200 font-bold text-amber-800 bg-amber-50/50">{(r.total_enrollment || 0).toLocaleString()}</TD>
+                        <TD className="border-l border-gray-200 font-semibold bg-blue-50/30 dark:bg-blue-950/30">{r.subtotal_male || 0}</TD><TD className="font-semibold bg-blue-50/30 dark:bg-blue-950/30">{r.subtotal_female || 0}</TD>
+                        <TD className="border-l border-amber-200 dark:border-amber-800 font-bold text-amber-800 dark:text-amber-200 bg-amber-50/50 dark:bg-amber-950/50">{(r.total_enrollment || 0).toLocaleString()}</TD>
                         <TD className="border-l border-gray-200">{r.graduates_male || 0}</TD><TD>{r.graduates_female || 0}</TD>
-                        <TD className="border-l border-emerald-200 font-bold text-emerald-800 bg-emerald-50/50">{(r.total_graduates || 0).toLocaleString()}</TD>
+                        <TD className="border-l border-emerald-200 dark:border-emerald-800 font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/50">{(r.total_graduates || 0).toLocaleString()}</TD>
                       </tr>
                     ))}
                   </tbody>

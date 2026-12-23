@@ -153,21 +153,21 @@ export default function Faculty() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           {/* Summary cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Total Faculty</p>
               <p className="text-2xl font-bold text-gray-900 mt-1">{selectedHEI.totalFaculty}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Full-time</p>
-              <p className="text-2xl font-bold text-primary-600 mt-1">{selectedHEI.fullTime}</p>
+              <p className="text-2xl font-bold text-primary-600 dark:text-primary-300 mt-1">{selectedHEI.fullTime}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Male</p>
-              <p className="text-2xl font-bold text-blue-600 mt-1">{selectedHEI.male}</p>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-300 mt-1">{selectedHEI.male}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Female</p>
-              <p className="text-2xl font-bold text-pink-600 mt-1">{selectedHEI.female}</p>
+              <p className="text-2xl font-bold text-pink-600 dark:text-pink-300 mt-1">{selectedHEI.female}</p>
             </div>
           </div>
 
@@ -193,7 +193,7 @@ export default function Faculty() {
           {/* HEI list */}
           <div className="space-y-2">
             {filteredHEIs.length === 0 ? (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">
+              <div className="bg-surface rounded-lg border border-gray-200 p-8 text-center text-gray-500">
                 No institutions found
               </div>
             ) : (
@@ -201,14 +201,14 @@ export default function Faculty() {
                 <motion.button
                   key={hei.id}
                   onClick={() => setSelectedHEI(hei)}
-                  className="w-full bg-white rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
+                  className="w-full bg-surface rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.15 }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center shrink-0">
-                        <Users className="w-5 h-5 text-purple-600" />
+                      <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950 rounded-lg flex items-center justify-center shrink-0">
+                        <Users className="w-5 h-5 text-purple-600 dark:text-purple-300" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 truncate">{hei.institution_name}</p>
@@ -224,14 +224,14 @@ export default function Faculty() {
                             <span className="font-semibold text-gray-900">{hei.totalFaculty}</span> faculty
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-primary-600">{hei.fullTime}</span> full-time
+                            <span className="font-semibold text-primary-600 dark:text-primary-300">{hei.fullTime}</span> full-time
                           </span>
                           <span className="text-gray-500">
                             <span className="font-semibold text-gray-600">{hei.partTime}</span> part-time
                           </span>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 transition-colors" />
+                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors" />
                     </div>
                   </div>
                 </motion.button>

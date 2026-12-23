@@ -92,21 +92,21 @@ function HeaderFilter({ fieldKey, allValues, selected, onUpdate }: {
 
   return (
     <>
-      <button ref={btnRef} onClick={handleOpen}
-        className={cn('ml-1 p-0.5 rounded transition-colors inline-flex', hasFilter ? 'text-primary-600 bg-primary-100' : 'text-gray-400 hover:text-gray-600')}>
+      <button ref={btnRef} onClick={handleOpen} aria-label={`Filter ${getLabel(fieldKey)}`}
+        className={cn('ml-1 p-0.5 rounded transition-colors inline-flex', hasFilter ? 'text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-900/60' : 'text-gray-400 hover:text-gray-600')}>
         <Filter className="w-3 h-3" />
       </button>
       {open && createPortal(
         <div ref={dropRef} onClick={(e) => e.stopPropagation()}
           style={{ position: 'fixed', top: pos.top, left: pos.left, zIndex: 99999, width: 280 }}>
-          <div className="bg-white border border-gray-200 rounded-lg shadow-2xl">
+          <div className="bg-surface border border-gray-200 rounded-lg shadow-2xl">
             <div className="p-2 border-b border-gray-100">
               <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Filter ${getLabel(fieldKey)}...`}
                 className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:border-primary-400" autoFocus />
             </div>
             <div className="max-h-60 overflow-y-auto p-1">
               <button onClick={() => { onUpdate([]); setOpen(false); }}
-                className={cn('flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-gray-50', !hasFilter && 'bg-primary-50')}>
+                className={cn('flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-gray-50', !hasFilter && 'bg-primary-50 dark:bg-primary-950')}>
                 <div className={cn('w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0', !hasFilter ? 'bg-primary-600 border-primary-600' : 'border-gray-300')}>
                   {!hasFilter && <Check className="w-2.5 h-2.5 text-white" />}
                 </div>
@@ -116,7 +116,7 @@ function HeaderFilter({ fieldKey, allValues, selected, onUpdate }: {
                 const checked = selected.includes(val);
                 return (
                   <button key={val} onClick={() => onUpdate(checked ? selected.filter((s) => s !== val) : [...selected, val])}
-                    className={cn('flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-gray-50', checked && 'bg-primary-50')}>
+                    className={cn('flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-gray-50', checked && 'bg-primary-50 dark:bg-primary-950')}>
                     <div className={cn('w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0', checked ? 'bg-primary-600 border-primary-600' : 'border-gray-300')}>
                       {checked && <Check className="w-2.5 h-2.5 text-white" />}
                     </div>
@@ -128,7 +128,7 @@ function HeaderFilter({ fieldKey, allValues, selected, onUpdate }: {
             {hasFilter && (
               <div className="p-2 border-t border-gray-100 flex justify-between">
                 <span className="text-[10px] text-gray-400">{selected.length} selected</span>
-                <button onClick={() => { onUpdate([]); setOpen(false); }} className="text-xs text-primary-600 hover:underline">Clear</button>
+                <button onClick={() => { onUpdate([]); setOpen(false); }} className="text-xs text-primary-600 dark:text-primary-300 hover:underline">Clear</button>
               </div>
             )}
           </div>
@@ -141,9 +141,9 @@ function HeaderFilter({ fieldKey, allValues, selected, onUpdate }: {
 
 // ---- Draggable FieldChip with reorder support ----
 const ZONE_COLORS: Record<Zone, string> = {
-  rows: 'bg-primary-50 border-primary-200 text-primary-700',
-  columns: 'bg-amber-50 border-amber-200 text-amber-700',
-  values: 'bg-green-50 border-green-200 text-green-700',
+  rows: 'bg-primary-50 dark:bg-primary-950 border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300',
+  columns: 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
+  values: 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
 };
 
 function DraggableChip({ fieldKey, zone, index, onRemove, onReorder }: {
@@ -187,7 +187,7 @@ function DraggableChip({ fieldKey, zone, index, onRemove, onReorder }: {
       {dropSide === 'left' && <div className="absolute -left-1 top-0 bottom-0 w-0.5 bg-primary-500 rounded-full" />}
       <GripVertical className="w-3 h-3 opacity-40" />
       <span className="truncate max-w-[100px]">{getLabel(fieldKey)}</span>
-      <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="hover:text-red-500"><X className="w-3 h-3" /></button>
+      <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="hover:text-red-500 dark:hover:text-red-400"><X className="w-3 h-3" /></button>
       {dropSide === 'right' && <div className="absolute -right-1 top-0 bottom-0 w-0.5 bg-primary-500 rounded-full" />}
     </div>
   );
@@ -213,7 +213,7 @@ function DropZone({ title, icon, zone, children, onDropFromOther, onReorder }: {
       }}
       className={cn(
         'border-2 border-dashed rounded-lg p-2 min-h-[56px] transition-colors',
-        over ? 'border-primary-400 bg-primary-50/50' : 'border-gray-300'
+        over ? 'border-primary-400 bg-primary-50/50 dark:bg-primary-950/50' : 'border-gray-300'
       )}
     >
       <p className="text-[10px] font-semibold text-gray-400 uppercase mb-1">{icon} {title}</p>
@@ -389,10 +389,10 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
   return (
     <div>
       {/* Config panel */}
-      <div className="bg-white rounded-lg border border-gray-200 mb-6">
+      <div className="bg-surface rounded-lg border border-gray-200 mb-6">
         <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-primary-600" /> Pivot Table Builder
+            <SlidersHorizontal className="w-4 h-4 text-primary-600 dark:text-primary-300" /> Pivot Table Builder
           </h3>
           <button onClick={() => setShowFields(!showFields)} className="text-xs text-gray-500 hover:text-gray-700">
             {showFields ? 'Hide Fields' : 'Show Fields'}
@@ -429,7 +429,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
                           else moveField(key, from, 'values');
                         } catch {}
                       }}
-                      className="inline-flex items-center gap-0.5 bg-green-50 border border-green-200 text-green-700 rounded px-1.5 py-0.5 text-[11px] font-medium cursor-grab active:cursor-grabbing select-none">
+                      className="inline-flex items-center gap-0.5 bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 rounded px-1.5 py-0.5 text-[11px] font-medium cursor-grab active:cursor-grabbing select-none">
                       <GripVertical className="w-3 h-3 opacity-40" />
                       <select value={v.agg} onChange={(e) => { const nv = [...config.values]; nv[i] = { ...nv[i], agg: e.target.value as Agg }; setConfig((c) => ({ ...c, values: nv })); }}
                         className="bg-transparent text-[10px] border-none p-0 focus:ring-0 cursor-pointer font-semibold"
@@ -438,7 +438,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
                       </select>
                       <span className="opacity-50 text-[9px]">of</span>
                       <span className="truncate max-w-[70px]">{getLabel(v.key)}</span>
-                      <button onClick={() => removeField(v.key, 'values')} className="hover:text-red-500"><X className="w-3 h-3" /></button>
+                      <button onClick={() => removeField(v.key, 'values')} className="hover:text-red-500 dark:hover:text-red-400"><X className="w-3 h-3" /></button>
                     </div>
                   ))}
                 </DropZone>
@@ -456,7 +456,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
               <div className="flex flex-wrap gap-x-4 gap-y-0.5 max-h-[120px] overflow-y-auto">
                 {filteredFields.map((f) => (
                   <label key={f.key} className="flex items-center gap-1.5 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1 min-w-[140px]">
-                    <input type="checkbox" checked={usedKeys.has(f.key)} onChange={() => toggleField(f)} className="w-3 h-3 rounded border-gray-300 text-primary-600" />
+                    <input type="checkbox" checked={usedKeys.has(f.key)} onChange={() => toggleField(f)} className="w-3 h-3 rounded border-gray-300 text-primary-600 dark:text-primary-300" />
                     <span className={cn('text-xs', usedKeys.has(f.key) ? 'font-semibold text-gray-900' : 'text-gray-500')}>{f.label}</span>
                     {f.type === 'measure' && <span className="text-[8px] text-gray-300 ml-auto">Σ</span>}
                   </label>
@@ -479,11 +479,11 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
 
       {/* Pivot result table */}
       {!pivotResult ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center text-gray-400">
+        <div className="bg-surface rounded-lg border border-gray-200 p-12 text-center text-gray-400">
           <p className="font-medium">Add fields to Rows and Values to generate pivot</p>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200">
+        <div className="bg-surface rounded-lg border border-gray-200">
           <div className="overflow-x-auto max-h-[65vh] overflow-y-auto">
             <table className="w-full text-sm border-collapse">
               <thead className="sticky top-0" style={{ zIndex: 5 }}>
@@ -499,12 +499,12 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
                   {config.columns.length > 0 ? (
                     pivotResult.sortedCols.map((col) =>
                       config.values.map((v) => (
-                        <th key={`${col}_${v.key}`} className="px-3 py-2.5 text-center text-xs font-semibold text-primary-700 border border-gray-200 bg-gray-100 whitespace-nowrap">{col}</th>
+                        <th key={`${col}_${v.key}`} className="px-3 py-2.5 text-center text-xs font-semibold text-primary-700 dark:text-primary-300 border border-gray-200 bg-gray-100 whitespace-nowrap">{col}</th>
                       ))
                     )
                   ) : (
                     config.values.map((v) => (
-                      <th key={v.key} className="px-3 py-2.5 text-center text-xs font-semibold text-primary-700 border border-gray-200 bg-gray-100 whitespace-nowrap">{v.agg} of {getLabel(v.key)}</th>
+                      <th key={v.key} className="px-3 py-2.5 text-center text-xs font-semibold text-primary-700 dark:text-primary-300 border border-gray-200 bg-gray-100 whitespace-nowrap">{v.agg} of {getLabel(v.key)}</th>
                     ))
                   )}
                   {config.columns.length > 0 && <th className="px-3 py-2.5 text-center text-xs font-bold text-gray-900 bg-gray-200 border border-gray-300">Grand Total</th>}
@@ -514,7 +514,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
                 {pivotResult.sortedRows.map((rk) => {
                   const rd = pivotResult.rowGroups.get(rk)!;
                   return (
-                    <tr key={rk} className="hover:bg-blue-50/40">
+                    <tr key={rk} className="hover:bg-blue-50/40 dark:hover:bg-blue-950/40">
                       {rk.split(' | ').map((p, i) => <td key={i} className="px-3 py-1.5 text-xs font-medium text-gray-900 border border-gray-100 whitespace-nowrap">{p}</td>)}
                       {config.columns.length > 0 ? (
                         pivotResult.sortedCols.map((col) => {
@@ -532,17 +532,17 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
                 })}
               </tbody>
               <tfoot className="sticky bottom-0" style={{ zIndex: 5 }}>
-                <tr className="bg-green-50 font-bold">
-                  <td colSpan={config.rows.length} className="px-3 py-2 text-xs text-gray-900 border border-gray-200 bg-green-50">Grand Total <span className="font-normal text-gray-500">(sum of {filteredData.length.toLocaleString()} records)</span></td>
+                <tr className="bg-green-50 dark:bg-green-950 font-bold">
+                  <td colSpan={config.rows.length} className="px-3 py-2 text-xs text-gray-900 border border-gray-200 bg-green-50 dark:bg-green-950">Grand Total <span className="font-normal text-gray-500">(sum of {filteredData.length.toLocaleString()} records)</span></td>
                   {config.columns.length > 0 ? (
                     pivotResult.sortedCols.map((col) => {
                       const cr = filteredData.filter((r) => config.columns.map((c) => String(r[c] ?? '-')).join(' | ') === col);
-                      return config.values.map((v) => <td key={`t_${col}_${v.key}`} className="px-3 py-2 text-center text-xs tabular-nums font-bold border border-gray-200 bg-green-50">{aggregate(cr, v.key, v.agg).toLocaleString()}</td>);
+                      return config.values.map((v) => <td key={`t_${col}_${v.key}`} className="px-3 py-2 text-center text-xs tabular-nums font-bold border border-gray-200 bg-green-50 dark:bg-green-950">{aggregate(cr, v.key, v.agg).toLocaleString()}</td>);
                     })
                   ) : (
-                    config.values.map((v) => <td key={`t_${v.key}`} className="px-3 py-2 text-center text-xs tabular-nums font-bold border border-gray-200 bg-green-50">{aggregate(filteredData, v.key, v.agg).toLocaleString()}</td>)
+                    config.values.map((v) => <td key={`t_${v.key}`} className="px-3 py-2 text-center text-xs tabular-nums font-bold border border-gray-200 bg-green-50 dark:bg-green-950">{aggregate(filteredData, v.key, v.agg).toLocaleString()}</td>)
                   )}
-                  {config.columns.length > 0 && <td className="px-3 py-2 text-center text-xs tabular-nums font-bold text-green-800 bg-green-100 border border-gray-300">{aggregate(filteredData, config.values[0].key, config.values[0].agg).toLocaleString()}</td>}
+                  {config.columns.length > 0 && <td className="px-3 py-2 text-center text-xs tabular-nums font-bold text-green-800 dark:text-green-200 bg-green-100 dark:bg-green-900/60 border border-gray-300">{aggregate(filteredData, config.values[0].key, config.values[0].agg).toLocaleString()}</td>}
                 </tr>
               </tfoot>
             </table>

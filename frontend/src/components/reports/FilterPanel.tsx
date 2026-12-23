@@ -43,10 +43,10 @@ export default function FilterPanel({
   const hasFilters = filters.programLevels.length || filters.provinces.length || filters.municipalities.length || filters.programNames.length || filters.institutionNames.length;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 mb-6 overflow-hidden shadow-sm">
+    <div className="bg-surface rounded-xl border border-gray-200 mb-6 overflow-hidden shadow-sm">
       <div className="px-5 py-3 bg-gray-50/80 border-b border-gray-200 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-primary-600" />
+          <SlidersHorizontal className="w-4 h-4 text-primary-600 dark:text-primary-300" />
           Filters
         </h3>
         {hasFilters ? (
@@ -118,10 +118,10 @@ export default function FilterPanel({
         </div>
       </div>
 
-      <div className="px-5 py-3 bg-primary-50/50 border-t border-gray-200 flex items-center justify-between">
+      <div className="px-5 py-3 bg-primary-50/50 dark:bg-primary-950/50 border-t border-gray-200 flex items-center justify-between">
         <p className="text-sm text-gray-600">
           {filters.academicYearId ? (
-            <><span className="font-bold text-primary-700">{resultCount.toLocaleString()}</span> records found</>
+            <><span className="font-bold text-primary-700 dark:text-primary-300">{resultCount.toLocaleString()}</span> records found</>
           ) : (
             'Select an academic year to load data'
           )}

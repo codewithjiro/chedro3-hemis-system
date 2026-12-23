@@ -184,17 +184,17 @@ export default function Programs() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           {/* Summary cards */}
           <div className="grid grid-cols-3 gap-4 mb-6">
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Programs</p>
               <p className="text-2xl font-bold text-gray-900 mt-1">{selectedHEI.totalPrograms}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Total Enrollment</p>
-              <p className="text-2xl font-bold text-primary-600 mt-1">{selectedHEI.totalEnrollment.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-primary-600 dark:text-primary-300 mt-1">{selectedHEI.totalEnrollment.toLocaleString()}</p>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-surface rounded-lg border border-gray-200 p-4">
               <p className="text-xs text-gray-500 uppercase tracking-wider">Total Graduates</p>
-              <p className="text-2xl font-bold text-green-600 mt-1">{selectedHEI.totalGraduates.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">{selectedHEI.totalGraduates.toLocaleString()}</p>
             </div>
           </div>
 
@@ -220,7 +220,7 @@ export default function Programs() {
           {/* HEI list */}
           <div className="space-y-2">
             {filteredHEIs.length === 0 ? (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">
+              <div className="bg-surface rounded-lg border border-gray-200 p-8 text-center text-gray-500">
                 No institutions found
               </div>
             ) : (
@@ -228,14 +228,14 @@ export default function Programs() {
                 <motion.button
                   key={hei.id}
                   onClick={() => setSelectedHEI(hei)}
-                  className="w-full bg-white rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
+                  className="w-full bg-surface rounded-lg border border-gray-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all text-left group"
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.15 }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center shrink-0">
-                        <Building2 className="w-5 h-5 text-primary-600" />
+                      <div className="w-10 h-10 bg-primary-50 dark:bg-primary-950 rounded-lg flex items-center justify-center shrink-0">
+                        <Building2 className="w-5 h-5 text-primary-600 dark:text-primary-300" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 truncate">{hei.institution_name}</p>
@@ -252,14 +252,14 @@ export default function Programs() {
                             <span className="font-semibold text-gray-900">{hei.totalPrograms}</span> programs
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-primary-600">{hei.totalEnrollment.toLocaleString()}</span> enrolled
+                            <span className="font-semibold text-primary-600 dark:text-primary-300">{hei.totalEnrollment.toLocaleString()}</span> enrolled
                           </span>
                           <span className="text-gray-500">
-                            <span className="font-semibold text-green-600">{hei.totalGraduates.toLocaleString()}</span> graduates
+                            <span className="font-semibold text-green-600 dark:text-green-400">{hei.totalGraduates.toLocaleString()}</span> graduates
                           </span>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 transition-colors" />
+                      <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors" />
                     </div>
                   </div>
                 </motion.button>

@@ -1,4 +1,8 @@
-import {useSession} from '@/auth/session'
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import type { Account } from '@/auth/session';
+import api from '@/lib/api';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -12,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ProfileMenu from './ProfileMenu';
 
 const common = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -26,14 +31,35 @@ const common = [
 interface SidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
-  onToggleCollapse: () => void;
   onCloseMobile: () => void;
   topOffset?: number;
+  user: Account;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
-export default function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, topOffset = 0 }: SidebarProps) {
-  const location=useLocation()
-const navigation=useSession().data?.role==='Admin'?[...common,{name:'User management',href:'/admin/users',icon:Users}]:common
+export default function Sidebar({
+  collapsed, mobileOpen, onCloseMobile, topOffset = 0, user, theme, onToggleTheme,
+}: SidebarProps) {
+  const location = useLocation();
+  const cache = useQueryClient();
+  const [signingOut, setSigningOut] = useState(false);
+  const navigation = user.role === 'Admin'
+    ? [...common, { name: 'User management', href: '/admin/users', icon: Users }]
+    : common;
+
+  async function logout() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await api.post('/auth/logout');
+      cache.clear();
+      window.location.replace('/login');
+    } catch {
+      setSigningOut(false);
+      toast.error('Sign out failed. Please try again.');
+    }
+  }
 
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex flex-col h-full">
@@ -41,7 +67,7 @@ const navigation=useSession().data?.role==='Admin'?[...common,{name:'User manage
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         {isMobile && (
           <div className="flex justify-end mb-2">
-            <button onClick={onCloseMobile} className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+            <button onClick={onCloseMobile} aria-label="Close sidebar" className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -84,7 +110,7 @@ const navigation=useSession().data?.role==='Admin'?[...common,{name:'User manage
 
                   {/* Tooltip for collapsed state */}
                   {collapsed && !isMobile && (
-                    <div className="absolute left-full ml-2 px-2.5 py-1 bg-gray-900 text-white text-xs rounded-md whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 shadow-lg">
+                    <div className="absolute left-full ml-2 px-2.5 py-1 bg-gray-900 dark:bg-slate-950 text-white text-xs rounded-md whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 shadow-lg">
                       {item.name}
                     </div>
                   )}
@@ -98,17 +124,17 @@ const navigation=useSession().data?.role==='Admin'?[...common,{name:'User manage
       {/* Footer */}
       <div className={cn(
         'border-t border-gray-200 shrink-0',
-        collapsed && !isMobile ? 'px-2 py-3' : 'px-4 py-3'
+        collapsed && !isMobile ? 'px-2 py-3' : 'px-3 py-3'
       )}>
-        {(!collapsed || isMobile) ? (
-          <p className="text-[10px] text-gray-400 text-center">
-            HEMIS Data Management System
-          </p>
-        ) : (
-          <div className="flex justify-center">
-            <div className="w-2 h-2 bg-green-400 rounded-full" title="System Online" />
-          </div>
-        )}
+        <ProfileMenu
+          user={user}
+          compact={collapsed && !isMobile}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onOpenProfile={isMobile ? onCloseMobile : undefined}
+          onLogout={logout}
+          signingOut={signingOut}
+        />
       </div>
     </div>
   );
@@ -119,8 +145,8 @@ const navigation=useSession().data?.role==='Admin'?[...common,{name:'User manage
       <motion.aside
         animate={{ width: collapsed ? 68 : 256 }}
         transition={{ duration: 0.2, ease: 'easeInOut' }}
-        className="fixed left-0 z-20 bg-white border-r border-gray-200 hidden lg:block"
-        style={{ top: topOffset, height: `calc(100vh - ${topOffset}px)` }}
+        className="fixed left-0 z-20 bg-surface border-r border-gray-200 hidden lg:block"
+        style={{ top: topOffset, height: `calc(100dvh - ${topOffset}px)` }}
       >
         {sidebarContent(false)}
       </motion.aside>
@@ -142,8 +168,8 @@ const navigation=useSession().data?.role==='Admin'?[...common,{name:'User manage
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="fixed left-0 z-50 w-[280px] bg-white shadow-2xl lg:hidden"
-              style={{ top: topOffset, height: `calc(100vh - ${topOffset}px)` }}
+              className="fixed left-0 z-50 w-[280px] bg-surface shadow-2xl lg:hidden"
+              style={{ top: topOffset, height: `calc(100dvh - ${topOffset}px)` }}
             >
               {sidebarContent(true)}
             </motion.aside>

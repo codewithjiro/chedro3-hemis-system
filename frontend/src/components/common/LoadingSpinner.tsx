@@ -12,7 +12,7 @@ export default function LoadingSpinner({ className, size = 'md', label }: Loadin
 
   return (
     <div className={cn('flex flex-col items-center justify-center gap-2 py-12', className)}>
-      <Loader2 className={cn('animate-spin text-primary-600', sizeClasses[size])} />
+      <Loader2 className={cn('animate-spin text-primary-600 dark:text-primary-300', sizeClasses[size])} />
       {label && <p className="text-sm text-gray-500">{label}</p>}
     </div>
   );

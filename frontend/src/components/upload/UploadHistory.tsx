@@ -16,7 +16,7 @@ export default function UploadHistory() {
   const logs = data?.data || [];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+    <div className="bg-surface rounded-lg shadow-sm border border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900">Upload History</h3>
       </div>
