@@ -2,9 +2,9 @@
 
 Higher Education Management Information System for **CHED Regional Office III**.
 
-This system stores data submitted by Higher Education Institutions (HEIs). Staff upload official HEMIS Excel files, the system reads the sheets, saves the records in MySQL, and shows the data in dashboards, lists, and consolidated reports.
+This system stores data submitted by Higher Education Institutions (HEIs). Users upload official HEMIS Excel files, the system reads the sheets, saves the records in MySQL, and shows the data in dashboards, lists, and consolidated reports.
 
-This README is written for OJT / new developers. Follow the steps in order. Do not skip a step.
+Follow this README to set up and run the system on a local computer. Complete the steps in order.
 
 ---
 
@@ -30,13 +30,13 @@ This README is written for OJT / new developers. Follow the steps in order. Do n
 | PRC | PRC licensure graduate list | Yes |
 | Consolidated | Region-level consolidated enrollment / graduates / faculty | No |
 
-**Important upload order**
+**Upload order**
 
 1. Create an academic year (example: `2026-2027`).
 2. Upload **Form A1** first so the institution exists.
 3. Then upload Form B/C, Form E5, and PRC for that institution.
 
-If you upload B/C, E5, or PRC before A1, the institution will not appear in the dropdown.
+If B/C, E5, or PRC is uploaded before A1, the institution will not appear in the dropdown.
 
 ---
 
@@ -64,22 +64,22 @@ Default local URLs:
 
 ```text
 chedro3-hemis-system/
-├── README.md                 ← you are here
+├── README.md
 ├── .gitignore
 ├── backend/                  ← API server
 │   ├── .env.example          ← copy this to .env
-│   ├── .env                  ← local secrets. Do NOT share or commit this file
+│   ├── .env                  ← local database settings. Do not share or commit this file
 │   ├── package.json
 │   ├── tsconfig.json
-│   ├── uploads/              ← upload folder (keep .gitkeep)
-│   ├── scripts/              ← one-off maintenance scripts
+│   ├── uploads/
+│   ├── scripts/
 │   └── src/
-│       ├── server.ts         ← start file
-│       ├── config/           ← database connection
-│       ├── models/           ← Sequelize tables
-│       ├── routes/           ← API routes
-│       ├── controllers/      ← request handlers
-│       ├── services/         ← Excel parsers and business logic
+│       ├── server.ts
+│       ├── config/
+│       ├── models/
+│       ├── routes/
+│       ├── controllers/
+│       ├── services/
 │       ├── middleware/
 │       └── types/
 └── frontend/                 ← web app
@@ -88,34 +88,34 @@ chedro3-hemis-system/
     ├── index.html
     ├── public/logo/
     └── src/
-        ├── pages/            ← Dashboard, Upload, Institutions, etc.
+        ├── pages/
         ├── components/
         ├── hooks/
-        └── lib/api.ts        ← Axios client
+        └── lib/api.ts
 ```
 
 ---
 
-## 4. Software you must install first
+## 4. Software required
 
-Install these **before** running the project.
+Install these before running the project.
 
 ### 4.1 Node.js (includes npm)
 
 1. Download the LTS version from https://nodejs.org  
    Use **Node.js 18 or newer**. Node 20 LTS is recommended.
-2. Run the installer. Keep the default options. Make sure **npm** is included.
-3. Close and reopen Command Prompt / PowerShell / VS Code terminal.
-4. Check that install worked:
+2. Run the installer and keep the default options. Make sure **npm** is included.
+3. Close and reopen Command Prompt, PowerShell, or the VS Code terminal.
+4. Check that the install worked:
 
 ```powershell
 node -v
 npm -v
 ```
 
-You should see version numbers, for example `v20.x.x` and `10.x.x`.
+Version numbers should appear, for example `v20.x.x` and `10.x.x`.
 
-If you see `'node' is not recognized`, Node.js is not installed or the terminal was not restarted.
+If `'node' is not recognized` appears, Node.js is not installed or the terminal was not restarted.
 
 ### 4.2 XAMPP (MySQL)
 
@@ -125,20 +125,44 @@ If you see `'node' is not recognized`, Node.js is not installed or the terminal 
 4. Click **Start** on **Apache** and **MySQL**.
 5. Both should turn green.
 
-You need MySQL running every time you use this system.
+MySQL must be running every time the system is used.
 
-### 4.3 Code editor (recommended)
+### 4.3 Git
+
+Git is needed to clone the repository.
+
+- Download: https://git-scm.com/download/win
+
+### 4.4 Code editor (recommended)
 
 - Visual Studio Code: https://code.visualstudio.com
-- Open the project folder: `File > Open Folder > chedro3-hemis-system`
-
-### 4.4 Git (optional, only if you clone from GitHub)
-
-- https://git-scm.com/download/win
 
 ---
 
-## 5. First-time setup (do this once)
+## 5. Get the project files
+
+### Option A — Clone from GitHub
+
+The repository is private. The GitHub account must have access before cloning.
+
+```powershell
+git clone https://github.com/ClarenceEstacio/chedro3-hemis-system.git
+cd chedro3-hemis-system
+```
+
+### Option B — Use an existing project folder
+
+If the files are already on the computer, open that folder in the terminal. Example:
+
+```powershell
+cd D:\xampp\htdocs\chedro3-hemis-system
+```
+
+Use the actual folder path on that computer.
+
+---
+
+## 6. First-time setup
 
 Use **two terminals**. One for the backend, one for the frontend. Keep both open while using the system.
 
@@ -146,17 +170,17 @@ Use **two terminals**. One for the backend, one for the frontend. Keep both open
 
 1. Open XAMPP Control Panel.
 2. Start **MySQL**.
-3. Optional: start **Apache** if you want phpMyAdmin.
+3. Start **Apache** if phpMyAdmin is needed.
 
 ### Step 2 — Create the database
 
 1. Open http://localhost/phpmyadmin
 2. Click **New** on the left sidebar.
 3. Database name: `hemis_db`
-4. Collation: `utf8mb4_general_ci` (or leave default)
+4. Collation: `utf8mb4_general_ci`, or leave the default.
 5. Click **Create**.
 
-You do **not** need to create tables by hand. The backend creates and updates tables automatically when it starts.
+Tables do not need to be created by hand. The backend creates and updates tables automatically when it starts.
 
 Default XAMPP MySQL login:
 
@@ -167,9 +191,9 @@ Default XAMPP MySQL login:
 | User | `root` |
 | Password | *(empty)* |
 
-If your MySQL `root` user has a password, you will put it in `.env` in the next step.
+If the MySQL `root` user has a password, put it in `.env` in the next step.
 
-### Step 3 — Configure the backend `.env` file
+### Step 3 — Create the backend `.env` file
 
 Open a terminal in the project folder.
 
@@ -187,7 +211,7 @@ cd backend
 copy .env.example .env
 ```
 
-Then open `backend/.env` and check the values:
+Open `backend/.env` and check the values:
 
 ```env
 # Database
@@ -206,12 +230,12 @@ MAX_FILE_SIZE=10485760
 UPLOAD_DIR=./uploads
 ```
 
-Rules:
+Notes:
 
 - If MySQL has **no password**, leave `DB_PASSWORD=` empty.
 - If MySQL **has a password**, set `DB_PASSWORD=yourpassword` with no extra spaces.
 - Keep `PORT=5050`. The frontend is already configured to call this port.
-- Never upload or commit `.env` to GitHub. It is already listed in `.gitignore`.
+- Do not upload or commit `.env`. It is already listed in `.gitignore`.
 
 ### Step 4 — Install backend packages and start the API
 
@@ -222,7 +246,7 @@ npm install
 npm run dev
 ```
 
-Wait until you see messages similar to:
+Wait until messages similar to these appear:
 
 ```text
 Database connection established successfully.
@@ -232,11 +256,11 @@ Server is running on http://localhost:5050
 
 Leave this terminal open.
 
-To confirm the API is alive, open:
+To confirm the API is running, open:
 
 http://localhost:5050/api/health
 
-You should see:
+Expected response:
 
 ```json
 { "status": "OK", "message": "HEMIS API is running" }
@@ -256,13 +280,13 @@ Wait until Vite says the app is ready, then open:
 
 http://localhost:3050
 
-You should see the HEMIS dashboard.
+The HEMIS dashboard should appear.
 
 ---
 
-## 6. How to run the system every day
+## 7. How to run the system after the first setup
 
-You do **not** need to run `npm install` every day. Only run it again if `package.json` changed or `node_modules` is missing.
+`npm install` is not needed every day. Run it again only if `package.json` changed or `node_modules` is missing.
 
 1. Start **MySQL** in XAMPP.
 2. Terminal 1:
@@ -285,16 +309,16 @@ To stop a server, click its terminal and press `Ctrl + C`.
 
 ---
 
-## 7. How to use the system after setup
+## 8. How to use the system after setup
 
-### 7.1 Add an academic year
+### 8.1 Add an academic year
 
 1. Go to **Upload Data**.
 2. Click **Add New** beside Academic Year.
 3. Type a label such as `2026-2027`.
 4. Click **Add**.
 
-### 7.2 Upload Form A1
+### 8.2 Upload Form A1
 
 1. Form Type: **Form A1 - Institutional Profile**
 2. Select the academic year.
@@ -303,22 +327,22 @@ To stop a server, click its terminal and press `Ctrl + C`.
 
 This creates the institution record.
 
-### 7.3 Upload the other forms
+### 8.3 Upload the other forms
 
 1. Select Form B/C, E5, or PRC.
-2. Select academic year.
-3. Select the institution (this list comes from Form A1 uploads).
+2. Select the academic year.
+3. Select the institution. This list comes from Form A1 uploads.
 4. Upload the Excel file.
 
 For Form B/C, all program tabs are read automatically (Doctoral, Masters, Baccalaureate, and so on).
 
-### 7.4 View reports
+### 8.4 View reports
 
 Go to **Consolidated Data** to filter, use the pivot view, and export to Excel.
 
 ---
 
-## 8. Available npm scripts
+## 9. Available npm scripts
 
 ### Backend (`cd backend`)
 
@@ -341,7 +365,7 @@ Go to **Consolidated Data** to filter, use the pivot view, and export to Excel.
 
 ---
 
-## 9. API endpoints
+## 10. API endpoints
 
 Base URL: `http://localhost:5050/api`
 
@@ -413,7 +437,7 @@ Upload requests use `multipart/form-data` with:
 
 ---
 
-## 10. Database tables created by the system
+## 11. Database tables
 
 When the backend starts, Sequelize creates these tables if they do not exist:
 
@@ -429,18 +453,18 @@ When the backend starts, Sequelize creates these tables if they do not exist:
 - `upload_logs`
 - `consolidated_data`
 
-You can view them in phpMyAdmin under the `hemis_db` database.
+These tables can be viewed in phpMyAdmin under the `hemis_db` database.
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 ### MySQL is not running / `Unable to connect to the database`
 
 - Open XAMPP and start **MySQL**.
 - Confirm `hemis_db` exists in phpMyAdmin.
-- Confirm `backend/.env` matches your MySQL host, user, and password.
-- Default XAMPP port is `3306`. If another program uses 3306, MySQL will fail to start.
+- Confirm `backend/.env` matches the MySQL host, user, and password.
+- The default XAMPP port is `3306`. If another program uses 3306, MySQL will fail to start.
 
 ### `'node' is not recognized` or `'npm' is not recognized`
 
@@ -459,11 +483,11 @@ netstat -ano | findstr :5050
 netstat -ano | findstr :3050
 ```
 
-Then stop that process, or change the port only if you also update the frontend API URL / Vite proxy.
+Stop that process, or change the port only if the frontend API URL and Vite proxy are also updated.
 
 ### Frontend opens but data does not load
 
-- Backend must be running on http://localhost:5050
+- The backend must be running on http://localhost:5050
 - Open http://localhost:5050/api/health
 - Check the backend terminal for errors
 - Hard-refresh the browser (`Ctrl + F5`)
@@ -477,7 +501,7 @@ cd D:\xampp\htdocs\chedro3-hemis-system\backend
 copy .env.example .env
 ```
 
-Change the path if your project is in a different folder.
+Change the path if the project is in a different folder.
 
 ### Upload failed / institution dropdown is empty
 
@@ -488,43 +512,14 @@ Change the path if your project is in a different folder.
 
 ### `npm install` is very slow or fails
 
-- Check internet connection.
-- Delete `node_modules` and `package-lock.json` only if a teammate asks you to, then run `npm install` again.
-- Do not copy `node_modules` from another computer. Always run `npm install` on your own machine.
+- Check the internet connection.
+- Do not copy `node_modules` from another computer. Run `npm install` on the computer being used.
 
 ### Tables look outdated after a code change
 
 Stop the backend (`Ctrl + C`) and start it again with `npm run dev`. The server syncs models on startup.
 
----
+### Git clone failed / repository not found
 
-## 12. Rules for OJT developers
-
-1. Always start MySQL before the backend.
-2. Keep **two terminals** open: backend and frontend.
-3. Do not commit `backend/.env`, `node_modules`, or log files.
-4. Copy `.env.example` to `.env`. Do not invent a different database name unless the team agrees.
-5. Do not edit files inside `node_modules`.
-6. After changing backend code, watch the backend terminal for errors.
-7. After changing frontend code, the browser usually reloads by itself. If not, refresh.
-8. Test upload with a sample Excel file after parser or upload changes.
-9. Ask before deleting database records. Upload and delete actions can remove real HEMIS data.
-10. Write clear commit messages if the team uses Git.
-
----
-
-## 13. Suggested first tasks for new OJT members
-
-1. Finish the setup in this README until http://localhost:3050 opens.
-2. Open http://localhost:5050/api/health and confirm the API is running.
-3. Create academic year `2026-2027`.
-4. Upload a sample Form A1, then Form B/C.
-5. Open Dashboard, Institutions, Programs, and Consolidated Data.
-6. Read these files next:
-   - `backend/src/server.ts`
-   - `backend/src/routes/upload.routes.ts`
-   - `backend/src/services/excelParser/`
-   - `frontend/src/App.tsx`
-   - `frontend/src/pages/Upload.tsx`
-
-If a step fails, copy the **exact error message** from the terminal and send it to your supervisor. Do not skip the error.
+- Confirm the GitHub account is logged in and has access to the private repository.
+- Confirm the clone URL: `https://github.com/ClarenceEstacio/chedro3-hemis-system.git`
