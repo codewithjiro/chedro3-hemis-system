@@ -2,7 +2,7 @@
 
 Higher Education Management Information System for **CHED Regional Office III**.
 
-This system stores data submitted by Higher Education Institutions (HEIs). Users upload official HEMIS Excel files, the system reads the sheets, saves the records in MySQL, and shows the data in dashboards, lists, and consolidated reports.
+This system stores data submitted by Higher Education Institutions (HEIs). Users upload official HEMIS Excel files, the system reads the sheets, saves the records in PostgreSQL on Neon, and shows the data in dashboards, lists, and consolidated reports.
 
 Follow this README to set up and run the system on a local computer. Complete the steps in order.
 
@@ -40,285 +40,63 @@ If B/C, E5, or PRC is uploaded before A1, the institution will not appear in the
 
 ---
 
-## 2. Tech stack
+## 2. Development setup
 
-| Part | Technology |
-|------|------------|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, TanStack Table, React Router |
-| Backend | Node.js, Express, TypeScript, Sequelize |
-| Database | MySQL (XAMPP) |
-| Excel | SheetJS (`xlsx`), Multer |
+Use Node.js 22.18 or later in the Node 22 line, npm and Git. Run React and Express locally. The team shares PostgreSQL on the Neon project **chedro3-hemis-dev** in Singapore. Use synthetic records for development. Keep production separate.
 
-Default local URLs:
+### Connect a new device
 
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:3050 |
-| Backend API | http://localhost:5050 |
-| Health check | http://localhost:5050/api/health |
-| phpMyAdmin | http://localhost/phpmyadmin |
-
----
-
-## 3. Project folder structure
-
-```text
-chedro3-hemis-system/
-├── README.md
-├── .gitignore
-├── backend/                  ← API server
-│   ├── .env.example          ← copy this to .env
-│   ├── .env                  ← local database settings. Do not share or commit this file
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── uploads/
-│   ├── scripts/
-│   └── src/
-│       ├── server.ts
-│       ├── config/
-│       ├── models/
-│       ├── routes/
-│       ├── controllers/
-│       ├── services/
-│       ├── middleware/
-│       └── types/
-└── frontend/                 ← web app
-    ├── package.json
-    ├── vite.config.ts        ← frontend port 3050, API proxy to 5050
-    ├── index.html
-    ├── public/logo/
-    └── src/
-        ├── pages/
-        ├── components/
-        ├── hooks/
-        └── lib/api.ts
-```
-
----
-
-## 4. Software required
-
-Install these before running the project.
-
-### 4.1 Node.js (includes npm)
-
-1. Download the LTS version from https://nodejs.org  
-   Use **Node.js 18 or newer**. Node 20 LTS is recommended.
-2. Run the installer and keep the default options. Make sure **npm** is included.
-3. Close and reopen Command Prompt, PowerShell, or the VS Code terminal.
-4. Check that the install worked:
-
-```powershell
-node -v
-npm -v
-```
-
-Version numbers should appear, for example `v20.x.x` and `10.x.x`.
-
-If `'node' is not recognized` appears, Node.js is not installed or the terminal was not restarted.
-
-### 4.2 XAMPP (MySQL)
-
-1. Download XAMPP from https://www.apachefriends.org
-2. Install it. The usual path is `C:\xampp`.
-3. Open **XAMPP Control Panel**.
-4. Click **Start** on **Apache** and **MySQL**.
-5. Both should turn green.
-
-MySQL must be running every time the system is used.
-
-### 4.3 Git
-
-Git is needed to clone the repository.
-
-- Download: https://git-scm.com/download/win
-
-### 4.4 Code editor (recommended)
-
-- Visual Studio Code: https://code.visualstudio.com
-
----
-
-## 5. Get the project files
-
-### Option A — Clone from GitHub
-
-The repository is private. The GitHub account must have access before cloning.
-
-```powershell
-git clone https://github.com/ClarenceEstacio/chedro3-hemis-system.git
-cd chedro3-hemis-system
-```
-
-### Option B — Use an existing project folder
-
-If the files are already on the computer, open that folder in the terminal. Example:
-
-```powershell
-cd D:\xampp\htdocs\chedro3-hemis-system
-```
-
-Use the actual folder path on that computer.
-
----
-
-## 6. First-time setup
-
-Use **two terminals**. One for the backend, one for the frontend. Keep both open while using the system.
-
-### Step 1 — Start MySQL
-
-1. Open XAMPP Control Panel.
-2. Start **MySQL**.
-3. Start **Apache** if phpMyAdmin is needed.
-
-### Step 2 — Create the database
-
-1. Open http://localhost/phpmyadmin
-2. Click **New** on the left sidebar.
-3. Database name: `hemis_db`
-4. Collation: `utf8mb4_general_ci`, or leave the default.
-5. Click **Create**.
-
-Tables do not need to be created by hand. The backend creates and updates tables automatically when it starts.
-
-Default XAMPP MySQL login:
-
-| Setting | Default value |
-|---------|----------------|
-| Host | `localhost` |
-| Port | `3306` |
-| User | `root` |
-| Password | *(empty)* |
-
-If the MySQL `root` user has a password, put it in `.env` in the next step.
-
-### Step 3 — Create the backend `.env` file
-
-Open a terminal in the project folder.
-
-**PowerShell:**
+1. Ask the project owner for access to the same Neon development project, branch and database. Use a dedicated PostgreSQL login for each developer with only the permissions they need. Direct database access bypasses HEMIS roles.
+2. In the backend folder, copy `.env.example` to `.env` only if it does not exist. Set `DATABASE_URL` to the Neon connection string with TLS enabled. Never share the seed password, commit secrets or expose the database URL through a Vite variable.
+3. Start the backend in one terminal.
 
 ```powershell
 cd backend
-copy .env.example .env
-```
-
-**Command Prompt:**
-
-```bat
-cd backend
-copy .env.example .env
-```
-
-Open `backend/.env` and check the values:
-
-```env
-# Database
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=hemis_db
-DB_USER=root
-DB_PASSWORD=
-
-# Server
-PORT=5050
-NODE_ENV=development
-
-# Upload
-MAX_FILE_SIZE=10485760
-UPLOAD_DIR=./uploads
-```
-
-Notes:
-
-- If MySQL has **no password**, leave `DB_PASSWORD=` empty.
-- If MySQL **has a password**, set `DB_PASSWORD=yourpassword` with no extra spaces.
-- Keep `PORT=5050`. The frontend is already configured to call this port.
-- Do not upload or commit `.env`. It is already listed in `.gitignore`.
-
-### Step 4 — Install backend packages and start the API
-
-Stay in the `backend` folder:
-
-```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-Wait until messages similar to these appear:
-
-```text
-Database connection established successfully.
-Database models synchronized.
-Server is running on http://localhost:5050
-```
-
-Leave this terminal open.
-
-To confirm the API is running, open:
-
-http://localhost:5050/api/health
-
-Expected response:
-
-```json
-{ "status": "OK", "message": "HEMIS API is running" }
-```
-
-### Step 5 — Install frontend packages and start the web app
-
-Open a **second** terminal in the project folder:
+4. Start the frontend in another terminal.
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Wait until Vite says the app is ready, then open:
+Open [HEMIS](http://localhost:3050). Vite proxies /api to localhost on port 5050. If you change the frontend port, update FRONTEND_ORIGIN in backend/.env. For production, use HTTPS, NODE_ENV=production and route /api to Express under the same site.
 
-http://localhost:3050
+### Set up an empty database once
 
-The HEMIS dashboard should appear.
+The shared development database is already initialized. For a new environment, run `npm run db:migrate` from backend before the first start. Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in the operator's private environment, then run `npm run seed:admin`. Use a unique password of at least 12 characters. Store it in a password manager and remove the seed settings after setup. Repeating the seed leaves existing Admin accounts unchanged.
 
----
+### Change the database schema
 
-## 7. How to run the system after the first setup
+Edit backend/src/db/schema/index.ts. Run `npm run db:generate` and review the SQL under backend/drizzle. Commit the migration, metadata and source together. One designated operator runs `npm run db:migrate` for the shared database after review. Server startup does not change tables. Run `npm run db:studio` for local inspection. Never run destructive tests on the shared database.
 
-`npm install` is not needed every day. Run it again only if `package.json` changed or `node_modules` is missing.
+## 3. Sign in and manage access
 
-1. Start **MySQL** in XAMPP.
-2. Terminal 1:
+Use **Create account** to request access. In **User management**, an Admin approves or rejects requests. Approval gives Staff access to every regional institution. An Admin can separately promote, deactivate or reactivate an account. Role and status changes invalidate that user's sessions. Sign in again after eight hours.
 
-```powershell
-cd backend
-npm run dev
-```
+Both roles can view regional statistics, edit HEI data, upload institutional forms and export reports. Admins also manage academic years, review audit events, delete records and replace consolidated data for a selected year. Deleting an institution or academic year also deletes its linked records.
 
-3. Terminal 2:
+## 4. Verify the installation
 
-```powershell
-cd frontend
-npm run dev
-```
+- Check [API health](http://localhost:5050/api/health). A protected endpoint without a session should return HTTP 401.
+- Run `npm run build` in both folders. Run the backend integration suite with `TEST_DATABASE_URL` set to a disposable PostgreSQL instance on 127.0.0.1 and then `npm test`. The test creates and drops its own temporary database. It skips when the variable is absent.
+- On device A, create a test academic year and upload a synthetic A1. On device B, refresh Institutions for the same year. Verify the same record appears and both dashboards agree.
+- The submission checklist covers known institutions only. Missing A1 submissions require a separate HEI roster. Excel uploads store parsed records in PostgreSQL. Original workbooks are not stored.
 
-4. Open http://localhost:3050
+## 5. How to use the system after setup
 
-To stop a server, click its terminal and press `Ctrl + C`.
+### 5.1 Add an academic year
 
----
-
-## 8. How to use the system after setup
-
-### 8.1 Add an academic year
-
-1. Go to **Upload Data**.
+1. As Admin, go to **Upload Data**.
 2. Click **Add New** beside Academic Year.
 3. Type a label such as `2026-2027`.
 4. Click **Add**.
 
-### 8.2 Upload Form A1
+### 5.2 Upload Form A1
 
 1. Form Type: **Form A1 - Institutional Profile**
 2. Select the academic year.
@@ -327,7 +105,7 @@ To stop a server, click its terminal and press `Ctrl + C`.
 
 This creates the institution record.
 
-### 8.3 Upload the other forms
+### 5.3 Upload the other forms
 
 1. Select Form B/C, E5, or PRC.
 2. Select the academic year.
@@ -336,38 +114,27 @@ This creates the institution record.
 
 For Form B/C, all program tabs are read automatically (Doctoral, Masters, Baccalaureate, and so on).
 
-### 8.4 View reports
+### 5.4 View reports
 
 Go to **Consolidated Data** to filter, use the pivot view, and export to Excel.
 
 ---
 
-## 9. Available npm scripts
+## 6. API endpoints
 
-### Backend (`cd backend`)
+Use /api as the base path. Send the session cookie and an X-HEMIS header with value 1 for writes. The HEMIS frontend sets these automatically.
 
-| Command | Purpose |
-|---------|---------|
-| `npm install` | Install packages |
-| `npm run dev` | Start the API with auto-reload |
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm start` | Run the compiled server (`node dist/server.js`) |
-
-### Frontend (`cd frontend`)
-
-| Command | Purpose |
-|---------|---------|
-| `npm install` | Install packages |
-| `npm run dev` | Start the Vite development server on port 3050 |
-| `npm run build` | Create a production build in `frontend/dist` |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Run ESLint |
-
----
-
-## 10. API endpoints
-
-Base URL: `http://localhost:5050/api`
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /auth/register | Request an account |
+| POST | /auth/login | Start a session |
+| GET | /auth/me | Read the signed-in profile |
+| POST | /auth/logout | End a session |
+| GET | /admin/users | List accounts, optionally filtered by ?status=pending |
+| POST | /admin/users/:id/approve or /reject | Review a pending request |
+| POST | /admin/users/:id/activate or /deactivate | Manage access |
+| PATCH | /admin/users/:id/role | Assign Admin or Staff |
+| GET | /admin/audit | Review the last 100 events |
 
 ### Health
 
@@ -437,10 +204,13 @@ Upload requests use `multipart/form-data` with:
 
 ---
 
-## 11. Database tables
+## 7. Database tables
 
-When the backend starts, Sequelize creates these tables if they do not exist:
+Drizzle manages these tables through versioned migrations.
 
+- `users`
+- `sessions`
+- `audit_events`
 - `academic_years`
 - `institutions`
 - `institution_former_names`
@@ -452,74 +222,3 @@ When the backend starts, Sequelize creates these tables if they do not exist:
 - `prc_graduates`
 - `upload_logs`
 - `consolidated_data`
-
-These tables can be viewed in phpMyAdmin under the `hemis_db` database.
-
----
-
-## 12. Troubleshooting
-
-### MySQL is not running / `Unable to connect to the database`
-
-- Open XAMPP and start **MySQL**.
-- Confirm `hemis_db` exists in phpMyAdmin.
-- Confirm `backend/.env` matches the MySQL host, user, and password.
-- The default XAMPP port is `3306`. If another program uses 3306, MySQL will fail to start.
-
-### `'node' is not recognized` or `'npm' is not recognized`
-
-- Install Node.js LTS.
-- Close and reopen the terminal.
-- Run `node -v` again.
-
-### Port 5050 or 3050 is already in use
-
-Another program is using that port. Close the other HEMIS terminals first.
-
-To find what is using a port on Windows:
-
-```powershell
-netstat -ano | findstr :5050
-netstat -ano | findstr :3050
-```
-
-Stop that process, or change the port only if the frontend API URL and Vite proxy are also updated.
-
-### Frontend opens but data does not load
-
-- The backend must be running on http://localhost:5050
-- Open http://localhost:5050/api/health
-- Check the backend terminal for errors
-- Hard-refresh the browser (`Ctrl + F5`)
-
-### `copy .env.example .env` failed
-
-Make sure the terminal is inside the `backend` folder, not the project root.
-
-```powershell
-cd D:\xampp\htdocs\chedro3-hemis-system\backend
-copy .env.example .env
-```
-
-Change the path if the project is in a different folder.
-
-### Upload failed / institution dropdown is empty
-
-- Create an academic year first.
-- Upload **Form A1** before B/C, E5, or PRC.
-- Use official HEMIS Excel files (`.xlsx` or `.xls` only).
-- For Form B/C, keep the original sheet tab names.
-
-### `npm install` is very slow or fails
-
-- Check the internet connection.
-- Do not copy `node_modules` from another computer. Run `npm install` on the computer being used.
-
-### Tables look outdated after a code change
-
-Stop the backend (`Ctrl + C`) and start it again with `npm run dev`. The server syncs models on startup.
-
-### Git clone failed / repository not found
-
-- Confirm the GitHub account is logged in and has access to the private repository.
-- Confirm the clone URL: `https://github.com/ClarenceEstacio/chedro3-hemis-system.git`

@@ -1,3 +1,4 @@
+import RecordActions from '@/components/common/RecordActions'
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
@@ -101,6 +102,7 @@ export default function Programs() {
     : [];
 
   const programColumns: ColumnDef<Program, any>[] = [
+ {id:'manage',header:'Actions',cell:({row})=><RecordActions kind="programs" record={row.original}/>},
     { accessorKey: 'program_name', header: 'Program Name' },
     { accessorKey: 'program_code', header: 'Code', cell: ({ getValue }) => getValue() || '-' },
     {

@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { motion } from 'framer-motion';
+
 import TopBar, { TOP_BAR_HEIGHT } from './TopBar';
 import Sidebar from './Sidebar';
 
@@ -26,18 +26,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
         topOffset={TOP_BAR_HEIGHT}
       />
 
-      <motion.main
-        animate={{ marginLeft: collapsed ? 68 : 256 }}
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
-        className="hidden lg:block"
-        style={{ paddingTop: TOP_BAR_HEIGHT }}
-      >
-        <div className="p-8">{children}</div>
-      </motion.main>
-
-      {/* Mobile main */}
-      <main className="lg:hidden" style={{ paddingTop: TOP_BAR_HEIGHT }}>
-        <div className="p-4 sm:p-6">{children}</div>
+      <main className={collapsed ? 'lg:ml-[68px]' : 'lg:ml-64'} style={{ paddingTop: TOP_BAR_HEIGHT }}>
+        <div className="p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
     </div>
   );

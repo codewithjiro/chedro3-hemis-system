@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import * as XLSX from 'xlsx';
+
 import { X, Search, Filter, Check, GripVertical, SlidersHorizontal, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -338,7 +338,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
     setConfig((c) => ({ ...c, filterValues: { ...c.filterValues, [key]: vals } }));
   }, []);
 
-  const handleExportPivot = useCallback(() => {
+  const handleExportPivot = useCallback(async () => {
     if (!pivotResult || !academicYearId) return;
     setExporting(true);
     try {
@@ -374,6 +374,7 @@ export default function PivotBuilder({ data, academicYearId, setAcademicYearId, 
       const grandTotal = config.columns.length > 0 ? aggregate(filteredData, config.values[0].key, config.values[0].agg) : null;
       aoa.push(['Grand Total', ...Array(config.rows.length - 1).fill(''), ...totalVals, ...(grandTotal !== null ? [grandTotal] : [])]);
 
+      const XLSX = await import('xlsx');
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Pivot Data');

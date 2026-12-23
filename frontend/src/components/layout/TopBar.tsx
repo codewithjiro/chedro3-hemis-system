@@ -1,4 +1,9 @@
-import { Bell, User, Menu, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import api from '@/lib/api';
+import { useSession } from '@/auth/session';
+import { LogOut, User, Menu, PanelLeftClose, PanelLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const TOP_BAR_HEIGHT = 56;
@@ -15,6 +20,17 @@ export default function TopBar({
   onOpenMobileSidebar = () => {},
 }: TopBarProps) {
   const marginLeft = 0;
+  const { data: user } = useSession();
+  const cache = useQueryClient();
+  async function logout() {
+    try {
+      await api.post('/auth/logout');
+      cache.clear();
+      window.location.replace('/login');
+    } catch {
+      toast.error('Sign out failed. Please try again.');
+    }
+  }
 
   return (
     <header
@@ -69,15 +85,15 @@ export default function TopBar({
 
         {/* Right actions */}
         <div className="flex items-center gap-1 shrink-0 pl-4">
-          <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-            <Bell className="w-5 h-5" />
+          <Link to="/profile" title={user?.email} className="flex gap-2 items-center text-sm">
+            <User size={18} />
+            <span className="hidden sm:inline">
+              {user?.name} · {user?.role}
+            </span>
+          </Link>
+          <button className="p-2 text-blue-800" title="Sign out" aria-label="Sign out" onClick={logout}>
+            <LogOut size={19} />
           </button>
-          <div className="flex items-center gap-2 pl-2 border-l border-gray-200 ml-1">
-            <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
-              <User className="w-4 h-4 text-primary-600" />
-            </div>
-            <span className="hidden sm:inline text-sm font-medium text-gray-700">Admin</span>
-          </div>
         </div>
       </motion.div>
     </header>

@@ -1,30 +1,29 @@
+import { editable } from '../db/editable';
+import { db } from '../db/client';
+import { eq, and, or, ilike } from 'drizzle-orm';
 import { Request, Response, NextFunction } from 'express';
-import { Op } from 'sequelize';
-import { Faculty } from '../models';
+
+import { Faculty } from '../db/schema';
 
 export const getFaculty = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { page = 1, limit = 20, search, academic_year_id, institution_id, employment_type } = req.query;
-    const where: Record<string, any> = {};
-
-    if (academic_year_id) where.academic_year_id = academic_year_id;
-    if (institution_id) where.institution_id = institution_id;
-    if (employment_type) where.employment_type = employment_type;
-    if (search) {
-      where.full_name = { [Op.like]: `%${search}%` };
-    }
-
-    const offset = (Number(page) - 1) * Number(limit);
-    const { rows, count } = await Faculty.findAndCountAll({
-      where,
-      include: [
-        { association: 'institution', attributes: ['id', 'institution_name', 'municipality_city', 'province'] },
-        { association: 'academicYear', attributes: ['id', 'year_label'] },
-      ],
-      order: [['full_name', 'ASC']],
-      limit: Number(limit),
-      offset,
-    });
+    const where = and(
+      academic_year_id ? eq(Faculty.academic_year_id, Number(academic_year_id)) : undefined,
+      institution_id ? eq(Faculty.institution_id, Number(institution_id)) : undefined,
+      employment_type ? eq(Faculty.employment_type, String(employment_type)) : undefined,
+      search ? or(ilike(Faculty.full_name, '%' + String(search) + '%')) : undefined,
+    );
+    const [rows, count] = await Promise.all([
+      db.query.Faculty.findMany({
+        where,
+        with: { institution: true, academicYear: true },
+        orderBy: [Faculty.full_name, Faculty.id],
+        limit: Number(limit),
+        offset: (Number(page) - 1) * Number(limit),
+      }),
+      db.$count(Faculty, where),
+    ]);
 
     res.json({ success: true, data: rows, total: count, page: Number(page), limit: Number(limit) });
   } catch (error) {
@@ -34,11 +33,9 @@ export const getFaculty = async (req: Request, res: Response, next: NextFunction
 
 export const getFacultyById = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const faculty = await Faculty.findByPk(req.params.id, {
-      include: [
-        { association: 'institution' },
-        { association: 'academicYear' },
-      ],
+    const faculty = await db.query.Faculty.findFirst({
+      where: eq(Faculty.id, Number(req.params.id)),
+      with: { institution: true, academicYear: true },
     });
     if (!faculty) return res.status(404).json({ error: 'Faculty not found' });
     res.json({ success: true, data: faculty });
@@ -49,7 +46,10 @@ export const getFacultyById = async (req: Request, res: Response, next: NextFunc
 
 export const createFaculty = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const faculty = await Faculty.create(req.body);
+    const [faculty] = await db
+      .insert(Faculty)
+      .values({ ...editable(Faculty, req.body, true) })
+      .returning();
     res.status(201).json({ success: true, data: faculty });
   } catch (error) {
     next(error);
@@ -58,9 +58,13 @@ export const createFaculty = async (req: Request, res: Response, next: NextFunct
 
 export const updateFaculty = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const faculty = await Faculty.findByPk(req.params.id);
+    const [faculty] = await db
+      .update(Faculty)
+      .set({ ...editable(Faculty, req.body), updated_at: new Date() })
+      .where(eq(Faculty.id, Number(req.params.id)))
+      .returning();
     if (!faculty) return res.status(404).json({ error: 'Faculty not found' });
-    await faculty.update(req.body);
+
     res.json({ success: true, data: faculty });
   } catch (error) {
     next(error);
@@ -69,9 +73,12 @@ export const updateFaculty = async (req: Request, res: Response, next: NextFunct
 
 export const deleteFaculty = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const faculty = await Faculty.findByPk(req.params.id);
+    const [faculty] = await db
+      .delete(Faculty)
+      .where(eq(Faculty.id, Number(req.params.id)))
+      .returning();
     if (!faculty) return res.status(404).json({ error: 'Faculty not found' });
-    await faculty.destroy();
+
     res.json({ success: true, message: 'Faculty deleted' });
   } catch (error) {
     next(error);

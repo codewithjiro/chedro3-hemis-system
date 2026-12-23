@@ -1,3 +1,4 @@
+import RecordActions from '@/components/common/RecordActions'
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -142,7 +143,8 @@ export default function Institutions() {
           )}
         </div>
         <div className="flex gap-3">
-          {selectedId && inst && !editing && (
+          {selectedId && inst && !editing && <RecordActions kind="institutions" record={inst} onDeleted={()=>setSelectedId(null)}/>}
+{selectedId && inst && !editing && (
             <Button variant="outline" onClick={startEdit}>
               <Pencil className="w-4 h-4 mr-2" /> Edit
             </Button>

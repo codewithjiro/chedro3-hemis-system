@@ -1,3 +1,4 @@
+import RecordActions from '@/components/common/RecordActions'
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
@@ -89,6 +90,7 @@ export default function Faculty() {
     : [];
 
   const facultyColumns: ColumnDef<FacultyMember, any>[] = [
+ {id:'manage',header:'Actions',cell:({row})=><RecordActions kind="faculty" record={row.original}/>},
     { accessorKey: 'full_name', header: 'Name' },
     {
       accessorKey: 'employment_type',

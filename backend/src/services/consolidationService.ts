@@ -1,7 +1,15 @@
-import sequelize from '../config/database';
-import { QueryTypes } from 'sequelize';
-import ConsolidatedData from '../models/ConsolidatedData';
-
+import { db, pool } from '../db/client';
+import { eq } from 'drizzle-orm';
+import { ConsolidatedData } from '../db/schema';
+// Filter names come from fixed report definitions. Bind all values as PostgreSQL parameters.
+async function reportQuery<T>(
+  statement: string,
+  { replacements }: { replacements: Record<string, unknown> },
+): Promise<T[]> {
+  const params: unknown[] = [];
+  const query = statement.replace(/:(\w+)/g, (_, key) => '$' + params.push(replacements[key]));
+  return (await pool.query(query, params)).rows;
+}
 export interface ConsolidatedRow {
   hei_type: string;
   uii: string;
@@ -49,7 +57,12 @@ export interface ConsolidatedFilters {
   institutionNames?: string[];
 }
 
-function buildMultiFilter(field: string, values: string[], replacements: Record<string, any>, prefix: string): string {
+function buildMultiFilter(
+  field: string,
+  values: string[],
+  replacements: Record<string, any>,
+  prefix: string,
+): string {
   if (!values || values.length === 0) return '';
   if (values.length === 1) {
     replacements[prefix] = values[0];
@@ -63,25 +76,30 @@ function buildMultiFilter(field: string, values: string[], replacements: Record<
   return ` AND ${field} IN (${placeholders.join(', ')})`;
 }
 
-function buildLikeFilter(field: string, values: string[], replacements: Record<string, any>, prefix: string): string {
+function buildLikeFilter(
+  field: string,
+  values: string[],
+  replacements: Record<string, any>,
+  prefix: string,
+): string {
   if (!values || values.length === 0) return '';
   if (values.length === 1) {
     replacements[prefix] = `%${values[0]}%`;
-    return ` AND ${field} LIKE :${prefix}`;
+    return ` AND ${field} ILIKE :${prefix}`;
   }
   const conditions = values.map((v, i) => {
     const key = `${prefix}_${i}`;
     replacements[key] = `%${v}%`;
-    return `${field} LIKE :${key}`;
+    return `${field} ILIKE :${key}`;
   });
   return ` AND (${conditions.join(' OR ')})`;
 }
 
 export async function getConsolidatedData(
   academicYearId: number,
-  filters?: ConsolidatedFilters
+  filters?: ConsolidatedFilters,
 ): Promise<ConsolidatedRow[]> {
-  const count = await ConsolidatedData.count({ where: { academic_year_id: academicYearId } });
+  const count = await db.$count(ConsolidatedData, eq(ConsolidatedData.academic_year_id, academicYearId));
   if (count > 0) {
     let whereClause = 'WHERE academic_year_id = :academicYearId';
     const replacements: Record<string, any> = { academicYearId };
@@ -104,7 +122,7 @@ export async function getConsolidatedData(
     if (filters?.institutionNames?.length) {
       whereClause += buildLikeFilter('institution_name', filters.institutionNames, replacements, 'iname');
     }
-    const results = await sequelize.query<ConsolidatedRow>(
+    const results = await reportQuery<ConsolidatedRow>(
       `SELECT
         hei_type,
         uii,
@@ -143,7 +161,7 @@ export async function getConsolidatedData(
       FROM consolidated_data
       ${whereClause}
       ORDER BY institution_name, degree_type, program_name`,
-      { replacements, type: QueryTypes.SELECT }
+      { replacements },
     );
     return results;
   }
@@ -175,7 +193,7 @@ export async function getConsolidatedData(
     whereClause += buildLikeFilter('i.institution_name', filters.institutionNames, replacements, 'iname');
   }
 
-  const results = await sequelize.query<ConsolidatedRow>(
+  const results = await reportQuery<ConsolidatedRow>(
     `SELECT
       i.institutional_type AS hei_type,
       i.uii,
@@ -216,42 +234,43 @@ export async function getConsolidatedData(
     LEFT JOIN enrollments e ON p.id = e.program_id
     LEFT JOIN graduates g ON p.id = g.program_id
     LEFT JOIN (
-      SELECT institution_id, academic_year_id, COUNT(*) AS faculty_count
+      SELECT institution_id, academic_year_id, CAST(COUNT(*) AS integer) AS faculty_count
       FROM faculty
       GROUP BY institution_id, academic_year_id
     ) fc ON fc.institution_id = i.id AND fc.academic_year_id = p.academic_year_id
     ${whereClause}
     ORDER BY i.institution_name, p.program_level, p.program_name`,
-    { replacements, type: QueryTypes.SELECT }
+    { replacements },
   );
 
   return results;
 }
 
 export async function getFilterOptions(academicYearId: number) {
-  const useConsolidated = (await ConsolidatedData.count({ where: { academic_year_id: academicYearId } })) > 0;
+  const useConsolidated =
+    (await db.$count(ConsolidatedData, eq(ConsolidatedData.academic_year_id, academicYearId))) > 0;
 
   if (useConsolidated) {
     const [provinces, municipalities, programLevels, programNames, institutions] = await Promise.all([
-      sequelize.query<{ province: string }>(
+      reportQuery<{ province: string }>(
         `SELECT DISTINCT province FROM consolidated_data WHERE academic_year_id = :ay AND province IS NOT NULL AND province != '' ORDER BY province`,
-        { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+        { replacements: { ay: academicYearId } },
       ),
-      sequelize.query<{ municipality_city: string }>(
+      reportQuery<{ municipality_city: string }>(
         `SELECT DISTINCT municipality_city FROM consolidated_data WHERE academic_year_id = :ay AND municipality_city IS NOT NULL AND municipality_city != '' ORDER BY municipality_city`,
-        { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+        { replacements: { ay: academicYearId } },
       ),
-      sequelize.query<{ degree_type: string }>(
+      reportQuery<{ degree_type: string }>(
         `SELECT DISTINCT degree_type FROM consolidated_data WHERE academic_year_id = :ay ORDER BY degree_type`,
-        { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+        { replacements: { ay: academicYearId } },
       ),
-      sequelize.query<{ program_name: string }>(
+      reportQuery<{ program_name: string }>(
         `SELECT DISTINCT program_name FROM consolidated_data WHERE academic_year_id = :ay ORDER BY program_name`,
-        { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+        { replacements: { ay: academicYearId } },
       ),
-      sequelize.query<{ institution_name: string }>(
+      reportQuery<{ institution_name: string }>(
         `SELECT DISTINCT institution_name FROM consolidated_data WHERE academic_year_id = :ay ORDER BY institution_name`,
-        { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+        { replacements: { ay: academicYearId } },
       ),
     ]);
     return {
@@ -264,33 +283,33 @@ export async function getFilterOptions(academicYearId: number) {
   }
 
   const [provinces, municipalities, programLevels, programNames, institutions] = await Promise.all([
-    sequelize.query<{ province: string }>(
+    reportQuery<{ province: string }>(
       `SELECT DISTINCT i.province FROM institutions i
        JOIN programs p ON p.institution_id = i.id
        WHERE p.academic_year_id = :ay AND i.province IS NOT NULL AND i.province != ''
        ORDER BY i.province`,
-      { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+      { replacements: { ay: academicYearId } },
     ),
-    sequelize.query<{ municipality_city: string }>(
+    reportQuery<{ municipality_city: string }>(
       `SELECT DISTINCT i.municipality_city FROM institutions i
        JOIN programs p ON p.institution_id = i.id
        WHERE p.academic_year_id = :ay AND i.municipality_city IS NOT NULL AND i.municipality_city != ''
        ORDER BY i.municipality_city`,
-      { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+      { replacements: { ay: academicYearId } },
     ),
-    sequelize.query<{ program_level: string }>(
+    reportQuery<{ program_level: string }>(
       `SELECT DISTINCT program_level FROM programs WHERE academic_year_id = :ay ORDER BY program_level`,
-      { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+      { replacements: { ay: academicYearId } },
     ),
-    sequelize.query<{ program_name: string }>(
+    reportQuery<{ program_name: string }>(
       `SELECT DISTINCT program_name FROM programs WHERE academic_year_id = :ay ORDER BY program_name`,
-      { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+      { replacements: { ay: academicYearId } },
     ),
-    sequelize.query<{ id: number; institution_name: string }>(
+    reportQuery<{ id: number; institution_name: string }>(
       `SELECT DISTINCT i.id, i.institution_name FROM institutions i
        JOIN programs p ON p.institution_id = i.id
        WHERE p.academic_year_id = :ay ORDER BY i.institution_name`,
-      { replacements: { ay: academicYearId }, type: QueryTypes.SELECT }
+      { replacements: { ay: academicYearId } },
     ),
   ]);
 
@@ -308,24 +327,26 @@ export async function getDashboardStats(academicYearId?: number) {
   const replacements: Record<string, any> = academicYearId ? { academicYearId } : {};
 
   const [institutions, programs, faculty, enrollment, graduates] = await Promise.all([
-    sequelize.query(`SELECT COUNT(*) as count FROM institutions ${yearFilter}`, { replacements, type: QueryTypes.SELECT }),
-    sequelize.query(`SELECT COUNT(*) as count FROM programs ${yearFilter}`, { replacements, type: QueryTypes.SELECT }),
-    sequelize.query(`SELECT COUNT(*) as count FROM faculty ${yearFilter}`, { replacements, type: QueryTypes.SELECT }),
-    sequelize.query(
-      `SELECT COALESCE(SUM(e.total), 0) as count FROM enrollments e JOIN programs p ON e.program_id = p.id ${yearFilter ? yearFilter.replace('WHERE', 'WHERE p.') : ''}`,
-      { replacements, type: QueryTypes.SELECT }
+    reportQuery<{ count: string }>(`SELECT COUNT(*) as count FROM institutions ${yearFilter}`, {
+      replacements,
+    }),
+    reportQuery<{ count: string }>(`SELECT COUNT(*) as count FROM programs ${yearFilter}`, { replacements }),
+    reportQuery<{ count: string }>(`SELECT COUNT(*) as count FROM faculty ${yearFilter}`, { replacements }),
+    reportQuery<{ count: string }>(
+      `SELECT COALESCE(SUM(e.total), 0) as count FROM enrollments e JOIN programs p ON e.program_id = p.id ${yearFilter ? yearFilter.replace('WHERE ', 'WHERE p.') : ''}`,
+      { replacements },
     ),
-    sequelize.query(
-      `SELECT COALESCE(SUM(g.total), 0) as count FROM graduates g JOIN programs p ON g.program_id = p.id ${yearFilter ? yearFilter.replace('WHERE', 'WHERE p.') : ''}`,
-      { replacements, type: QueryTypes.SELECT }
+    reportQuery<{ count: string }>(
+      `SELECT COALESCE(SUM(g.total), 0) as count FROM graduates g JOIN programs p ON g.program_id = p.id ${yearFilter ? yearFilter.replace('WHERE ', 'WHERE p.') : ''}`,
+      { replacements },
     ),
   ]);
 
   return {
-    total_institutions: (institutions as any[])[0]?.count || 0,
-    total_programs: (programs as any[])[0]?.count || 0,
-    total_faculty: (faculty as any[])[0]?.count || 0,
-    total_enrollment: (enrollment as any[])[0]?.count || 0,
-    total_graduates: (graduates as any[])[0]?.count || 0,
+    total_institutions: Number(institutions[0]?.count || 0),
+    total_programs: Number(programs[0]?.count || 0),
+    total_faculty: Number(faculty[0]?.count || 0),
+    total_enrollment: Number(enrollment[0]?.count || 0),
+    total_graduates: Number(graduates[0]?.count || 0),
   };
 }

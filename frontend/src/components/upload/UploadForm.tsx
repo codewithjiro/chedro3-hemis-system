@@ -1,3 +1,4 @@
+import { useSession } from '@/auth/session';
 import { useState, useRef, useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { AcademicYear, Institution } from '@/types';
 
 export default function UploadForm() {
+  const admin = useSession().data?.role === 'Admin';
   const queryClient = useQueryClient();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [formType, setFormType] = useState('A1');
@@ -29,12 +31,15 @@ export default function UploadForm() {
     setSelectedFile(file);
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
-  }, [handleFile]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    },
+    [handleFile],
+  );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -58,8 +63,7 @@ export default function UploadForm() {
   });
 
   const addYearMutation = useMutation({
-    mutationFn: (year_label: string) =>
-      api.post('/academic-years', { year_label }).then((r) => r.data),
+    mutationFn: (year_label: string) => api.post('/academic-years', { year_label }).then((r) => r.data),
     onSuccess: (data) => {
       toast.success(`Academic Year "${data.data.year_label}" added`);
       setNewYearLabel('');
@@ -87,6 +91,7 @@ export default function UploadForm() {
     onSuccess: (data) => {
       toast.success(data.message || 'File uploaded successfully!');
       setSelectedFile(null);
+      queryClient.invalidateQueries({ queryKey: ['institution-names'] });
       queryClient.invalidateQueries({ queryKey: ['upload-history'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['consolidated-all'] });
@@ -114,6 +119,8 @@ export default function UploadForm() {
     formData.append('academic_year_id', academicYearId);
     if (formType !== 'A1' && formType !== 'Consolidated') formData.append('institution_id', institutionId);
 
+    if (formType === 'Consolidated' && !confirm('Replace all consolidated records for this academic year?'))
+      return;
     uploadMutation.mutate(formData);
   };
 
@@ -127,21 +134,23 @@ export default function UploadForm() {
             <option value="B/C">Form B/C - Programs & Enrollment</option>
             <option value="E5">Form E5 - Faculty</option>
             <option value="PRC">PRC Graduate List</option>
-            <option value="Consolidated">Consolidated</option>
+            {admin && <option value="Consolidated">Consolidated</option>}
           </Select>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-sm font-medium text-gray-700">Academic Year</label>
-            <button
-              type="button"
-              onClick={() => setShowAddYear(!showAddYear)}
-              className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
-            >
-              <Plus className="w-3 h-3" />
-              Add New
-            </button>
+            {admin && (
+              <button
+                type="button"
+                onClick={() => setShowAddYear(!showAddYear)}
+                className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
+              >
+                <Plus className="w-3 h-3" />
+                Add New
+              </button>
+            )}
           </div>
 
           {showAddYear && (
@@ -163,7 +172,14 @@ export default function UploadForm() {
             </div>
           )}
 
-          <Select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)} required>
+          <Select
+            value={academicYearId}
+            onChange={(e) => {
+              setAcademicYearId(e.target.value);
+              setInstitutionId('');
+            }}
+            required
+          >
             <option value="">Select Academic Year</option>
             {yearsRes?.data?.map((y) => (
               <option key={y.id} value={y.id}>
@@ -178,9 +194,13 @@ export default function UploadForm() {
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Institution</label>
             <Select value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} required>
               <option value="">Select Institution</option>
-              {instRes?.data?.map((i) => (
-                <option key={i.id} value={i.id}>{i.institution_name}</option>
-              ))}
+              {instRes?.data
+                ?.filter((i) => String(i.academic_year_id) === academicYearId)
+                .map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.institution_name}
+                  </option>
+                ))}
             </Select>
           </div>
         )}
@@ -188,7 +208,8 @@ export default function UploadForm() {
         {formType === 'B/C' && (
           <div className="rounded-lg bg-blue-50 border border-blue-200 p-3">
             <p className="text-sm text-blue-700">
-              All tabs (Doctoral, Masters, Baccalaureate, Post-Baccalaureate, Pre-Baccalaureate, VocTech, Basic) will be parsed automatically from the Excel file.
+              All tabs (Doctoral, Masters, Baccalaureate, Post-Baccalaureate, Pre-Baccalaureate, VocTech,
+              Basic) will be parsed automatically from the Excel file.
             </p>
           </div>
         )}
@@ -197,7 +218,13 @@ export default function UploadForm() {
           <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
             <p className="text-sm text-amber-800 font-medium mb-1">Expected Excel format</p>
             <p className="text-xs text-amber-700">
-              Supported formats: (1) <strong>Export template</strong> from Consolidated Data. (2) <strong>Older format</strong>: Institution, City, Province, Program, Degree Type, then enrollment (New M/F, 1st–5th Year, Sub-Total, Total, Graduates M/F, Total). (3) <strong>2024-2025 format</strong>: Region, Province, City/Municipality, Institution Name, Program, Major, Program Offering, Faculty, then ENROLLMENT (1st Sem, 2nd Sem, Mid-Year, TOTAL ENROLLEES), TOTAL GRADUATES, and FACULTY counts (M/F/Total). Data ends at a row starting with &quot;TOTAL&quot;.
+              Supported formats: (1) <strong>Export template</strong> from Consolidated Data. (2){' '}
+              <strong>Older format</strong>: Institution, City, Province, Program, Degree Type, then
+              enrollment (New M/F, 1st–5th Year, Sub-Total, Total, Graduates M/F, Total). (3){' '}
+              <strong>2024-2025 format</strong>: Region, Province, City/Municipality, Institution Name,
+              Program, Major, Program Offering, Faculty, then ENROLLMENT (1st Sem, 2nd Sem, Mid-Year, TOTAL
+              ENROLLEES), TOTAL GRADUATES, and FACULTY counts (M/F/Total). Data ends at a row starting with
+              &quot;TOTAL&quot;.
             </p>
           </div>
         )}
@@ -243,10 +270,12 @@ export default function UploadForm() {
                 'mt-1 flex flex-col items-center justify-center px-6 py-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
                 isDragging
                   ? 'border-primary-500 bg-primary-50'
-                  : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50'
+                  : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
               )}
             >
-              <FileSpreadsheet className={cn('h-12 w-12 mb-3', isDragging ? 'text-primary-500' : 'text-gray-400')} />
+              <FileSpreadsheet
+                className={cn('h-12 w-12 mb-3', isDragging ? 'text-primary-500' : 'text-gray-400')}
+              />
               <p className="text-sm font-medium text-gray-700">
                 {isDragging ? 'Drop your file here' : 'Click to select or drag and drop'}
               </p>

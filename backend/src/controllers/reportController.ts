@@ -1,9 +1,10 @@
+import { db } from '../db/client';
+import { eq, and, or, ilike, desc, sql } from 'drizzle-orm';
 import { Request, Response, NextFunction } from 'express';
 import * as XLSX from 'xlsx-js-style';
 import { getConsolidatedData, getDashboardStats, getFilterOptions } from '../services/consolidationService';
 import type { ConsolidatedRow } from '../services/consolidationService';
-import { UploadLog, PRCGraduate } from '../models';
-import { Op } from 'sequelize';
+import { users, UploadLog, PRCGraduate } from '../db/schema';
 
 const ENROLL_COLS = [
   { label: 'New Students', mKey: 'new_students_male' as const, fKey: 'new_students_female' as const },
@@ -33,7 +34,10 @@ const TOTAL_STYLE = {
 function toArray(val: any): string[] {
   if (!val) return [];
   if (Array.isArray(val)) return val.map(String).filter(Boolean);
-  return String(val).split(',').map((s) => s.trim()).filter(Boolean);
+  return String(val)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 export const dashboardStats = async (req: Request, res: Response, next: NextFunction) => {
@@ -41,16 +45,32 @@ export const dashboardStats = async (req: Request, res: Response, next: NextFunc
     const { academic_year_id } = req.query;
     const stats = await getDashboardStats(academic_year_id ? Number(academic_year_id) : undefined);
 
-    const recentUploads = await UploadLog.findAll({
-      include: [
-        { association: 'institution', attributes: ['id', 'institution_name'] },
-        { association: 'academicYear', attributes: ['id', 'year_label'] },
-      ],
-      order: [['uploaded_at', 'DESC']],
+    const recentUploads = await db.query.UploadLog.findMany({
+      where: academic_year_id ? eq(UploadLog.academic_year_id, Number(academic_year_id)) : undefined,
+      with: { institution: true, academicYear: true },
+      orderBy: desc(UploadLog.uploaded_at),
       limit: 10,
     });
 
-    res.json({ success: true, data: { ...stats, recent_uploads: recentUploads } });
+    const [receipts, trends, pending] = await Promise.all([
+      db.execute(
+        sql`SELECT i.id,i.institution_name,y.year_label,coalesce(array_agg(distinct l.form_type) filter(where l.upload_status='success'),'{}') forms FROM institutions i JOIN academic_years y ON i.academic_year_id=y.id LEFT JOIN upload_logs l ON i.id=l.institution_id WHERE ${academic_year_id ? sql`i.academic_year_id=${Number(academic_year_id)}` : sql`true`} GROUP BY i.id,y.year_label ORDER BY y.year_label DESC,i.institution_name`,
+      ),
+      db.execute(
+        sql`SELECT y.year_label, coalesce(sum(e.total),0)::int enrollment,coalesce(sum(g.total),0)::int graduates FROM academic_years y LEFT JOIN programs p ON y.id=p.academic_year_id LEFT JOIN enrollments e ON p.id=e.program_id LEFT JOIN graduates g ON p.id=g.program_id GROUP BY y.year_label ORDER BY y.year_label`,
+      ),
+      res.locals.user.role === 'Admin' ? db.$count(users, eq(users.status, 'pending')) : undefined,
+    ]);
+    res.json({
+      success: true,
+      data: {
+        ...stats,
+        recent_uploads: recentUploads,
+        pending,
+        receipts: receipts.rows,
+        trends: trends.rows,
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -103,9 +123,20 @@ export const exportConsolidatedReport = async (req: Request, res: Response, next
 
     // Row 1: Main headers (each enrollment/graduate pair: label in first cell)
     const row1: (string | number)[] = [
-      'Institution', 'City', 'Province', 'Faculty', 'Degree Type', 'Program', 'Major',
+      'Institution',
+      'City',
+      'Province',
+      'Faculty',
+      'Degree Type',
+      'Program',
+      'Major',
       ...ENROLL_COLS.flatMap((c) => [c.label, '']),
-      'Sub-Total', '', 'Total', 'Graduates', '', 'Total',
+      'Sub-Total',
+      '',
+      'Total',
+      'Graduates',
+      '',
+      'Total',
     ];
     aoa.push(row1);
 
@@ -118,21 +149,40 @@ export const exportConsolidatedReport = async (req: Request, res: Response, next
     // Data rows
     for (const r of data) {
       aoa.push([
-        r.institution_name || '-', r.municipality_city || '-', r.province || '-',
-        r.faculty_count ?? '-', r.degree_type || '-', r.program_name || '-', r.major_name || '-',
+        r.institution_name || '-',
+        r.municipality_city || '-',
+        r.province || '-',
+        r.faculty_count ?? '-',
+        r.degree_type || '-',
+        r.program_name || '-',
+        r.major_name || '-',
         ...ENROLL_COLS.flatMap((c) => [Number(r[c.mKey]) || 0, Number(r[c.fKey]) || 0]),
-        r.subtotal_male || 0, r.subtotal_female || 0, r.total_enrollment || 0,
-        r.graduates_male || 0, r.graduates_female || 0, r.total_graduates || 0,
+        r.subtotal_male || 0,
+        r.subtotal_female || 0,
+        r.total_enrollment || 0,
+        r.graduates_male || 0,
+        r.graduates_female || 0,
+        r.total_graduates || 0,
       ]);
     }
 
     // Totals row
     if (data.length > 0) {
       aoa.push([
-        'TOTAL', '', '', '', '', '', '',
+        'TOTAL',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
         ...ENROLL_COLS.flatMap((c) => [sumField(data, c.mKey), sumField(data, c.fKey)]),
-        sumField(data, 'subtotal_male'), sumField(data, 'subtotal_female'), sumField(data, 'total_enrollment'),
-        sumField(data, 'graduates_male'), sumField(data, 'graduates_female'), sumField(data, 'total_graduates'),
+        sumField(data, 'subtotal_male'),
+        sumField(data, 'subtotal_female'),
+        sumField(data, 'total_enrollment'),
+        sumField(data, 'graduates_male'),
+        sumField(data, 'graduates_female'),
+        sumField(data, 'total_graduates'),
       ]);
     }
 
@@ -151,7 +201,8 @@ export const exportConsolidatedReport = async (req: Request, res: Response, next
       if (!worksheet[ref]) worksheet[ref] = { t: 's', v: '' };
       (worksheet[ref] as any).s = {
         ...HEADER_STYLE,
-        alignment: c < 7 ? { horizontal: 'left', vertical: 'center', wrapText: true } : HEADER_STYLE.alignment,
+        alignment:
+          c < 7 ? { horizontal: 'left', vertical: 'center', wrapText: true } : HEADER_STYLE.alignment,
       };
     }
 
@@ -176,16 +227,30 @@ export const exportConsolidatedReport = async (req: Request, res: Response, next
 
     // Column widths
     worksheet['!cols'] = [
-      { wch: 25 }, { wch: 15 }, { wch: 15 }, { wch: 8 }, { wch: 10 }, { wch: 30 }, { wch: 20 },
+      { wch: 25 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 8 },
+      { wch: 10 },
+      { wch: 30 },
+      { wch: 20 },
       ...Array(ENROLL_COLS.length * 2).fill({ wch: 8 }),
-      { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
     ];
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Consolidated Data');
     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
 
-    res.setHeader('Content-Disposition', `attachment; filename=HEMIS_Consolidated_AY${academic_year_id}.xlsx`);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=HEMIS_Consolidated_AY${academic_year_id}.xlsx`,
+    );
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.send(buffer);
   } catch (error) {
@@ -208,28 +273,26 @@ export const getReportFilterOptions = async (req: Request, res: Response, next: 
 export const getPRCGraduates = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { page = 1, limit = 20, search, academic_year_id, institution_id } = req.query;
-    const where: Record<string, any> = {};
-
-    if (academic_year_id) where.academic_year_id = academic_year_id;
-    if (institution_id) where.institution_id = institution_id;
-    if (search) {
-      where[Op.or as any] = [
-        { last_name: { [Op.like]: `%${search}%` } },
-        { first_name: { [Op.like]: `%${search}%` } },
-      ];
-    }
-
-    const offset = (Number(page) - 1) * Number(limit);
-    const { rows, count } = await PRCGraduate.findAndCountAll({
-      where,
-      include: [
-        { association: 'institution', attributes: ['id', 'institution_name', 'municipality_city', 'province'] },
-        { association: 'academicYear', attributes: ['id', 'year_label'] },
-      ],
-      order: [['last_name', 'ASC'], ['first_name', 'ASC']],
-      limit: Number(limit),
-      offset,
-    });
+    const where = and(
+      academic_year_id ? eq(PRCGraduate.academic_year_id, Number(academic_year_id)) : undefined,
+      institution_id ? eq(PRCGraduate.institution_id, Number(institution_id)) : undefined,
+      search
+        ? or(
+            ilike(PRCGraduate.last_name, '%' + String(search) + '%'),
+            ilike(PRCGraduate.first_name, '%' + String(search) + '%'),
+          )
+        : undefined,
+    );
+    const [rows, count] = await Promise.all([
+      db.query.PRCGraduate.findMany({
+        where,
+        with: { institution: true, academicYear: true },
+        orderBy: [PRCGraduate.last_name, PRCGraduate.first_name, PRCGraduate.id],
+        limit: Number(limit),
+        offset: (Number(page) - 1) * Number(limit),
+      }),
+      db.$count(PRCGraduate, where),
+    ]);
 
     res.json({ success: true, data: rows, total: count, page: Number(page), limit: Number(limit) });
   } catch (error) {

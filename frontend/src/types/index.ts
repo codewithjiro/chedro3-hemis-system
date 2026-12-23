@@ -167,6 +167,11 @@ export interface PaginatedResponse<T> {
 }
 
 export interface DashboardStats {
+pending?:number;
+total_graduates:number;
+receipts:{id:number;institution_name:string;year_label:string;forms:string[]}[]
+trends:{year_label:string;enrollment:number;graduates:number}[]
+
   total_institutions: number;
   total_programs: number;
   total_faculty: number;

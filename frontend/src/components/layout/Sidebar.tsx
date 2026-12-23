@@ -1,3 +1,4 @@
+import {useSession} from '@/auth/session'
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const navigation = [
+const common = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Upload Data', href: '/upload', icon: Upload },
   { name: 'Institutions', href: '/institutions', icon: Building2 },
@@ -31,7 +32,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, topOffset = 0 }: SidebarProps) {
-  const location = useLocation();
+  const location=useLocation()
+const navigation=useSession().data?.role==='Admin'?[...common,{name:'User management',href:'/admin/users',icon:Users}]:common
 
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex flex-col h-full">
